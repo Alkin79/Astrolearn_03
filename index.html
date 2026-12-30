@@ -1,0 +1,2892 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>AstroLearn</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark}
+
+  :root{
+    --bg-0:#07071c;
+    --bg-1:#0c0b2a;
+    --bg-2:#160f3d;
+    --card:#141235;
+    --card-2:#181650;
+    --border:rgba(255,255,255,0.08);
+    --border-soft:rgba(255,255,255,0.05);
+    --txt-1:#f4f3ff;
+    --txt-2:#a6a3d6;
+    --txt-3:#726fa0;
+    --violet:#7c6cf6;
+    --blue:#4f7df3;
+    --grad: linear-gradient(135deg,#8b6cf6 0%,#4f7df3 100%);
+    --mars:#e8946a;
+    --venus:#f5eccb;
+    --star:#eef0ff;
+    --danger:#f77;
+    --safe:#5fd3a0;
+    font-family:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation;}
+  html,body{margin:0;padding:0;height:100%;background:#000; overscroll-behavior:none;}
+  body{
+    display:flex; align-items:flex-start; justify-content:center;
+    background:radial-gradient(circle at 50% 0%, #1a1450, #05040f 70%);
+    height:100%; overflow:hidden;
+  }
+  #phone{
+    width:100%; max-width:430px; height:100%;
+    background:linear-gradient(180deg,var(--bg-1) 0%, var(--bg-0) 45%, var(--bg-1) 100%);
+    position:relative;
+    display:flex; flex-direction:column;
+    color:var(--txt-1);
+    overflow-y:scroll; overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+  }
+  /* starfield background */
+  #stars-bg{position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0.55;}
+
+  .view{ position:relative; z-index:1; flex:1 0 auto; display:none; flex-direction:column; min-height:100%; padding-bottom:86px; touch-action:pan-y;}
+  .view.active{display:flex;}
+  .view>*{flex-shrink:0;} /* isi halaman tidak boleh mengecil; biar #phone yang menggulir */
+
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0;}
+  p{margin:0;}
+  a{color:inherit;}
+
+  ::-webkit-scrollbar{width:0;height:0;}
+
+  /* ---------- Splash ---------- */
+  #view-splash{ justify-content:space-between; padding:48px 28px 32px; text-align:center; align-items:center;}
+  .splash-orbit{ position:relative; width:150px; height:150px; margin:24px auto 8px;}
+  .splash-orbit svg{width:100%;height:100%;}
+  .brand-name{font-size:34px; font-weight:700; letter-spacing:0.5px; margin-top:6px;}
+  .brand-name span{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .brand-tag{color:var(--violet); font-size:13px; margin-top:4px; letter-spacing:1.5px; text-transform:uppercase; font-weight:600;}
+  .splash-head{font-size:22px; font-weight:600; margin-top:22px; line-height:1.35;}
+  .splash-head .accent{background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .splash-sub{color:var(--txt-2); font-size:14px; line-height:1.6; margin-top:12px; max-width:320px;}
+  .dots{display:flex; gap:6px; justify-content:center; margin-top:22px;}
+  .dots span{width:6px;height:6px;border-radius:50%;background:var(--txt-3);}
+  .dots span.on{width:20px;border-radius:4px;background:var(--violet);}
+  .btn-primary{
+    width:100%; padding:16px; border:none; border-radius:16px; background:var(--grad);
+    color:#fff; font-weight:600; font-size:15px; font-family:inherit; cursor:pointer;
+    box-shadow:0 8px 24px rgba(124,108,246,0.35);
+  }
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-ghost{ width:100%; padding:14px; border-radius:16px; background:transparent; border:1px solid var(--border); color:var(--txt-2); font-weight:600; font-size:14px; font-family:inherit; cursor:pointer;}
+
+  /* ---------- Top bar (generic) ---------- */
+  .icon-btn{width:38px; height:38px; flex-shrink:0; border-radius:12px; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 20px 6px;}
+  .topbar .icon-btn{width:38px;height:38px;border-radius:12px;background:var(--card); border:1px solid var(--border); display:flex;align-items:center;justify-content:center; cursor:pointer;}
+  .topbar .avatar{width:38px;height:38px;border-radius:50%; background:var(--grad); display:flex;align-items:center;justify-content:center; font-size:16px;}
+  .topbar h2{font-size:15px;}
+  .back-row{display:flex;align-items:center;gap:12px;padding:16px 18px 4px;}
+
+  /* ---------- Home ---------- */
+  .home-hero{padding:6px 20px 4px;}
+  .home-hero h1{font-size:23px;font-weight:600;}
+  .home-hero p{color:var(--txt-2); font-size:13.5px; margin-top:5px;}
+  .card-list{padding:18px 20px 6px; display:flex; flex-direction:column; gap:14px;}
+  .feature-card{
+    background:linear-gradient(135deg, var(--card-2), var(--card));
+    border:1px solid var(--border); border-radius:20px; padding:18px;
+    display:flex; align-items:center; gap:14px; cursor:pointer; position:relative; overflow:hidden;
+  }
+  .feature-card:active{transform:scale(0.985);}
+  .feature-card .fc-body{flex:1;}
+  .feature-card h3{font-size:16px; margin-bottom:4px;}
+  .feature-card p{font-size:12.5px; color:var(--txt-2); line-height:1.5;}
+  .feature-card .fc-cta{margin-top:10px; display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; font-size:12.5px; font-weight:600; padding:8px 14px; border-radius:10px;}
+  .fc-icon{width:56px;height:56px;border-radius:16px; flex-shrink:0; display:flex;align-items:center;justify-content:center; font-size:26px; background:rgba(255,255,255,0.06);}
+
+  .section-label{padding:14px 20px 2px; font-size:14px; font-weight:600; color:var(--txt-1);}
+  .chip-row{display:flex; gap:10px; padding:12px 20px 8px; overflow-x:auto;}
+  .chip{
+    min-width:120px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; cursor:pointer; flex-shrink:0;
+  }
+  .chip .chip-emoji{font-size:22px; margin-bottom:22px;}
+  .chip span{display:block; font-size:12px; color:var(--txt-1); font-weight:500; line-height:1.4;}
+
+  /* ---------- Bottom nav ---------- */
+  #bottomnav{
+    position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:430px;
+    background:rgba(10,9,30,0.92); backdrop-filter:blur(14px); border-top:1px solid var(--border);
+    display:none; z-index:50; padding:10px 6px calc(10px + env(safe-area-inset-bottom));
+  }
+  .nav-item{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:var(--txt-3); font-size:10.5px; font-weight:600;}
+  .nav-item svg{width:21px;height:21px;}
+  .nav-item.active{color:var(--violet);}
+
+  /* ---------- Chat ---------- */
+  #view-chat{padding-bottom:0;}
+  .chat-header{display:flex;align-items:center;gap:12px;padding:16px 18px; border-bottom:1px solid var(--border-soft);}
+  .chat-header h2{font-size:16px;flex:1;}
+  .chat-scroll{flex:1; overflow-y:auto; padding:16px 16px 10px; display:flex; flex-direction:column; gap:12px;}
+  .msg-row{display:flex; gap:9px; max-width:88%;}
+  .msg-row.user{align-self:flex-end; flex-direction:row-reverse;}
+  .msg-avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .bubble{padding:11px 14px; border-radius:16px; font-size:13.5px; line-height:1.55;}
+  .msg-row.bot .bubble{background:var(--card); border:1px solid var(--border); border-top-left-radius:4px;}
+  .msg-row.user .bubble{background:var(--grad); color:#fff; border-top-right-radius:4px;}
+  .msg-time{font-size:10px;color:var(--txt-3); margin-top:4px;}
+  .typing{display:flex;gap:4px;padding:4px 2px;}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--txt-3); animation:blink 1.2s infinite ease-in-out;}
+  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.25} 40%{opacity:1}}
+  .chat-input-row{display:flex; gap:10px; padding:12px 14px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--border-soft); align-items:center;}
+  .chat-input-row input{flex:1; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; color:var(--txt-1); font-size:13.5px; font-family:inherit;}
+  .chat-input-row input::placeholder{color:var(--txt-3);}
+  .send-btn{width:42px;height:42px;border-radius:50%;background:var(--grad); border:none; display:flex;align-items:center;justify-content:center; cursor:pointer; flex-shrink:0;}
+  .quiz-btn{background:var(--card); border:1px solid var(--border); color:var(--txt-2); font-size:11px; font-weight:600; padding:8px 10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:5px;}
+
+  /* ---------- Sky map ---------- */
+  .skymap-loc{margin:0 18px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 14px; display:flex; align-items:center; gap:10px;}
+  .skymap-loc .dot{width:8px;height:8px;border-radius:50%;background:var(--safe); flex-shrink:0;}
+  .skymap-loc .loc-txt{flex:1;}
+  .skymap-loc .loc-txt b{font-size:12.5px; display:block;}
+  .skymap-loc .loc-txt small{font-size:10.5px;color:var(--txt-2);}
+  .skymap-loc .loc-time{text-align:right; font-size:10.5px; color:var(--txt-2);}
+  #skymap-wrap{position:relative; margin:12px 18px 10px; height:min(58vh,520px); min-height:300px; border-radius:20px; overflow:hidden; border:1px solid var(--border); background:#05040f;}
+  #skymap-canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab;}
+  #skymap-canvas:active{cursor:grabbing;}
+  .sky-ov{position:absolute; z-index:2; display:flex; gap:6px;}
+  .sky-heading{top:10px; left:10px; background:rgba(5,4,20,0.62); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:6px 11px; font-size:11.5px; font-weight:600; color:#e4e2ff; backdrop-filter:blur(6px); pointer-events:none;}
+  .sky-dirs{bottom:10px; left:10px;}
+  .sky-zoom{bottom:10px; right:10px;}
+  .sky-btn{width:36px; height:36px; border-radius:11px; background:rgba(5,4,20,0.62); border:1px solid rgba(255,255,255,0.14); color:#fff; font:700 13px Space Grotesk,sans-serif; cursor:pointer; backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center;}
+  .sky-btn:active{background:rgba(124,108,246,0.5);}
+  .sky-hint{bottom:12px; left:12px; font-size:10.5px; color:rgba(220,220,255,0.6); pointer-events:none;}
+  .filter-row{display:flex; gap:8px; padding:0 18px 10px; overflow-x:auto; scrollbar-width:none;}
+  .layer-chip{flex:0 0 auto; padding:9px 13px; border-radius:20px; background:var(--card); border:1px solid var(--border); color:var(--txt-2); font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;}
+  .layer-chip.active{background:rgba(124,108,246,0.22); color:#fff; border-color:rgba(139,108,246,0.7);}
+  .sky-time{margin:0 18px 10px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 14px;}
+  .sky-time-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--txt-2); margin-bottom:6px;}
+  .sky-time-top b{color:var(--txt-1); font-weight:600;}
+  .sky-time input[type=range]{width:100%; accent-color:#8b6cf6; height:28px;}
+  .skymap-cta{margin:6px 18px 18px; background:var(--card-2); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; align-items:center; gap:10px;}
+  .skymap-cta .grow{flex:1;}
+  .skymap-cta h4{font-size:13.5px;margin-bottom:3px;}
+  .skymap-cta p{font-size:11.5px;color:var(--txt-2);}
+  .round-arrow{width:36px;height:36px;border-radius:10px;background:var(--grad); display:flex;align-items:center;justify-content:center; flex-shrink:0;}
+
+  /* object popup sheet */
+  #sheet-overlay{position:fixed; top:0; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:rgba(0,0,0,0.55); z-index:200; display:none; align-items:flex-end;}
+  #sheet-overlay.show{display:flex;}
+  .modal-overlay{position:fixed; top:0; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:rgba(0,0,0,0.6); z-index:210; display:none; align-items:flex-end; justify-content:center;}
+  .modal-overlay.show{display:flex;}
+  .modal-card{width:100%; max-height:85vh; overflow-y:auto; background:var(--bg-2); border-top:1px solid var(--border); border-radius:22px 22px 0 0; padding:20px 20px calc(24px + env(safe-area-inset-bottom)); animation:sheetup .22s ease;}
+  .modal-input{width:100%; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:13px 14px; color:var(--txt-1); font-size:16px; font-family:inherit;}
+  .modal-input:focus{outline:none; border-color:var(--violet);}
+  #obj-sheet{width:100%; max-height:80vh; overflow-y:auto; -webkit-overflow-scrolling:touch; background:var(--bg-2); border-top:1px solid var(--border); border-radius:22px 22px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); animation:sheetup .22s ease;}
+  @keyframes sheetup{from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1}}
+  .sheet-handle{width:36px;height:4px;border-radius:2px;background:var(--border);margin:0 auto 14px; cursor:grab; touch-action:none;}
+  #obj-sheet h3{font-size:18px;}
+  #obj-sheet .sheet-meta{color:var(--txt-2); font-size:12.5px; margin-top:4px;}
+  .sheet-actions{display:flex; gap:10px; margin-top:18px;}
+  .sheet-actions button{flex:1; padding:12px; border-radius:12px; font-size:12.5px; font-weight:600; font-family:inherit; cursor:pointer; border:1px solid var(--border);}
+  .sheet-actions .primary{background:var(--grad); color:#fff; border:none;}
+  .sheet-actions .secondary{background:transparent; color:var(--txt-2);}
+
+  /* ---------- Scan ---------- */
+  #view-scan{padding-bottom:0; background:#000;}
+  .scan-topbar{position:absolute; top:0; left:0; right:0; z-index:8; display:flex; align-items:center; justify-content:space-between; padding:calc(16px + env(safe-area-inset-top)) 16px 16px;}
+  .scan-topbar .icon-btn{background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.15);}
+  /* kamera langsung (viewfinder di dalam aplikasi) */
+  .scan-cam{position:fixed; top:0; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; z-index:6; background:#000; overflow:hidden; touch-action:none;}
+  #scan-video{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#050414;}
+  .scan-cam .scan-frame{position:absolute; inset:0; z-index:2;}
+  .cam-status{position:absolute; top:46%; left:0; right:0; z-index:3; text-align:center; color:#fff; font-size:13px; display:flex; flex-direction:column; align-items:center; gap:10px;}
+  .cam-flash{position:absolute; inset:0; z-index:7; background:#fff; opacity:0; pointer-events:none; transition:opacity .25s;}
+  .cam-flash.on{opacity:.75; transition:none;}
+  .upload-btn{color:#fff; font-size:19px;}
+  .upload-btn[hidden]{display:none!important;}
+  .cam-notice{width:100%; max-width:320px; box-sizing:border-box; text-align:left; font-size:12.5px; line-height:1.55; color:#ffd9a8; background:rgba(255,176,77,0.1); border:1px solid rgba(255,176,77,0.35); border-radius:14px; padding:11px 13px;}
+  .sky-now li{display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--border-soft); font-size:12.5px;}
+  .sky-now li:last-child{border-bottom:none;}
+  .sky-now li span{color:var(--txt-2); white-space:nowrap;}
+  .sky-now ul{list-style:none; margin:0; padding:0;}
+  #scan-canvas{display:none;}
+  .scan-frame{position:absolute; inset:0; z-index:2; pointer-events:none; display:flex; align-items:center; justify-content:center;}
+  .reticle{width:220px;height:220px;border:1.5px solid rgba(255,255,255,0.35); border-radius:20px; position:relative;}
+  .reticle::before,.reticle::after{content:"";position:absolute;width:26px;height:26px;border-top:2.5px solid var(--violet);border-left:2.5px solid var(--violet);top:-2px;left:-2px;border-radius:8px 0 0 0;}
+  .reticle::after{top:auto;bottom:-2px;left:auto;right:-2px;border-top:none;border-left:none;border-bottom:2.5px solid var(--violet);border-right:2.5px solid var(--violet);border-radius:0 0 8px 0;}
+  .scan-hint{position:absolute; bottom:150px; left:0; right:0; text-align:center; z-index:4; color:#fff; font-size:12.5px; padding:0 40px; text-shadow:0 1px 4px rgba(0,0,0,0.6);}
+  .scan-loc-pill{position:absolute; top:64px; left:0; right:0; z-index:4; display:flex; justify-content:center;}
+  .scan-loc-pill span{background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.15); padding:6px 12px; border-radius:20px; font-size:11px; color:#fff; display:flex; gap:6px; align-items:center;}
+  .scan-controls{position:absolute; bottom:0; left:0; right:0; z-index:5; padding:26px 24px calc(30px + env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:center; gap:34px; background:linear-gradient(0deg,rgba(0,0,0,0.75),transparent);}
+  .capture-btn{width:70px;height:70px;border-radius:50%; background:#fff; border:5px solid rgba(255,255,255,0.3); cursor:pointer;}
+  .capture-btn:active{transform:scale(0.94);}
+  .upload-btn{width:46px;height:46px;border-radius:14px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); display:flex;align-items:center;justify-content:center; cursor:pointer;}
+  .scan-fallback{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:40px; text-align:center; color:var(--txt-2); font-size:13px;}
+
+  #scan-result-wrap{flex:1; overflow-y:auto; padding:0 0 100px;}
+  .result-img{width:100%; aspect-ratio:1/1; object-fit:cover;}
+  .result-body{padding:20px;}
+  .result-card{background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px; margin-top:14px;}
+  .result-card h4{font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--violet); margin-bottom:8px;}
+  .result-card p{font-size:13.5px; line-height:1.65; color:var(--txt-1); white-space:pre-wrap;}
+  .conf-badge{display:inline-flex; align-items:center; gap:6px; background:rgba(95,211,160,0.12); color:var(--safe); border:1px solid rgba(95,211,160,0.3); padding:6px 12px; border-radius:20px; font-size:11.5px; font-weight:600;}
+
+  /* ---------- Favorit / Profil ---------- */
+  .list-wrap{padding:14px 20px;}
+  .fav-item{display:flex; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; margin-bottom:12px; align-items:center;}
+  .fav-icon{width:46px;height:46px;border-radius:12px;background:var(--grad); display:flex;align-items:center;justify-content:center; font-size:20px; flex-shrink:0;}
+  .fav-item .grow{flex:1; min-width:0;}
+  .fav-item h4{font-size:13.5px;}
+  .fav-item p{font-size:11.5px;color:var(--txt-2); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .fav-item .icon-btn{width:34px;height:34px;background:transparent;border:none;}
+  .empty-state{display:flex; flex-direction:column; align-items:center; text-align:center; padding:60px 40px; color:var(--txt-2); gap:10px;}
+  .empty-state .em{font-size:40px;}
+
+  .profile-hero{display:flex; flex-direction:column; align-items:center; padding:26px 20px 10px; text-align:center;}
+  .profile-avatar{width:78px;height:78px;border-radius:50%;background:var(--grad); display:flex;align-items:center;justify-content:center; font-size:32px; margin-bottom:12px;}
+  .stat-row{display:flex; gap:12px; padding:16px 20px;}
+  .stat-box{flex:1; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; text-align:center;}
+  .stat-box b{font-size:20px; display:block; font-family:'Space Grotesk',sans-serif;}
+  .stat-box span{font-size:10.5px; color:var(--txt-2);}
+  .settings-item{display:flex; align-items:center; gap:12px; padding:15px 20px; border-bottom:1px solid var(--border-soft);}
+  .settings-item .grow{flex:1;}
+  .settings-item h4{font-size:13.5px;}
+  .settings-item p{font-size:11px;color:var(--txt-2); margin-top:2px;}
+  .toggle{width:42px;height:24px;border-radius:20px;background:var(--card-2); border:1px solid var(--border); position:relative; cursor:pointer; flex-shrink:0;}
+  .toggle.on{background:var(--grad);}
+  .toggle .knob{position:absolute; top:2px; left:2px; width:18px;height:18px;border-radius:50%;background:#fff; transition:.2s;}
+  .toggle.on .knob{left:20px;}
+  .about-box{margin:8px 20px 20px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px;}
+  .about-box p{font-size:12px; color:var(--txt-2); line-height:1.7;}
+
+  /* quiz overlay */
+  #quiz-overlay{position:fixed; inset:0; z-index:200; background:rgba(4,3,15,0.85); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px;}
+  #quiz-overlay.show{display:flex;}
+  #quiz-card{width:100%; max-width:390px; max-height:85vh; overflow-y:auto; background:var(--bg-2); border:1px solid var(--border); border-radius:22px; padding:22px;}
+  #quiz-card h3{font-size:16px; margin-bottom:4px;}
+  #quiz-card .qtxt{font-size:14px; margin:16px 0 12px; line-height:1.5;}
+  .qopt{display:block; width:100%; text-align:left; padding:12px 14px; border-radius:12px; background:var(--card); border:1px solid var(--border); color:var(--txt-1); font-size:13px; margin-bottom:9px; cursor:pointer; font-family:inherit;}
+  .qopt.correct{background:rgba(95,211,160,0.18); border-color:var(--safe);}
+  .qopt.wrong{background:rgba(255,119,119,0.18); border-color:var(--danger);}
+  .qexpl{font-size:12px; color:var(--txt-2); background:rgba(255,255,255,0.03); border-radius:10px; padding:10px 12px; margin-top:6px; display:none;}
+
+  .loader{display:flex; align-items:center; justify-content:center; gap:8px; padding:40px; color:var(--txt-2); font-size:12.5px;}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--violet); animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:#1c1a44; border:1px solid var(--border); color:#fff; font-size:12.5px; padding:10px 18px; border-radius:30px; z-index:300; opacity:0; pointer-events:none; transition:.25s;}
+  .toast.show{opacity:1; transform:translate(-50%,-6px);}
+  /* ---------- tambahan versi claude.ai ---------- */
+  .loc-hint{margin:8px 18px 0; background:rgba(124,108,246,0.08); border:1px solid rgba(124,108,246,0.3); border-radius:12px; padding:11px 13px; display:flex; align-items:center; gap:10px;}
+  .loc-hint p{flex:1; font-size:11.5px; color:var(--txt-2); line-height:1.5;}
+  .mini-btn{background:transparent; border:1px solid rgba(124,108,246,0.5); color:#b9aefc; font-size:12px; font-weight:600; padding:8px 12px; border-radius:10px; cursor:pointer; font-family:inherit; white-space:nowrap; min-height:36px;}
+  .modal-select{width:100%; background:var(--card); border:1px solid var(--border); color:var(--txt-1); border-radius:12px; padding:12px 14px; font-size:16px; font-family:inherit;}
+  .coord-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-top:12px;}
+  .coord-row label{font-size:11.5px; color:var(--txt-2); display:block; margin-bottom:5px;}
+  .scan-pick{flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:76px 24px 32px; gap:14px; background:radial-gradient(circle at 50% 18%, #1d1760, #05040f 70%);}
+  .scan-art{width:100%; max-width:300px; aspect-ratio:1.25; position:relative;}
+  .scan-art svg{width:100%; height:100%;}
+  .scan-pick h3{font-size:21px;}
+  .scan-pick p{font-size:13px; color:var(--txt-2); line-height:1.6; max-width:320px;}
+  .scan-btns{width:100%; max-width:320px; display:flex; flex-direction:column; gap:10px; margin-top:4px;}
+  .file-btn{position:relative; display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer; box-sizing:border-box; width:100%;}
+  .file-hide{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;}
+  .scan-drop-hint{font-size:11px; color:var(--txt-3,#8a87b8);}
+  .scan-pick.dragging{outline:2px dashed #8b6cf6; outline-offset:-10px;}
+  .scan-help{width:100%; max-width:320px; box-sizing:border-box; text-align:left; font-size:12.5px; line-height:1.55; color:var(--txt-2); background:rgba(255,176,77,0.08); border:1px solid rgba(255,176,77,0.35); border-radius:14px; padding:12px 14px;}
+  .scan-help b:first-child{display:block; color:#ffcf8a; margin-bottom:4px; font-size:13px;}
+  .scan-help-btns{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+  .scan-help-btns a{text-decoration:none; color:#fff;}
+  .scan-paste-wrap{width:100%; max-width:320px; text-align:left;}
+  .scan-paste-title{font-size:13px; font-weight:600; margin-bottom:6px;}
+  .scan-paste{min-height:64px; border:2px dashed rgba(139,108,246,.7); border-radius:14px; padding:12px; font-size:13px; color:var(--txt-2); outline:none; background:rgba(139,108,246,.08); overflow:hidden; -webkit-user-select:text; user-select:text;}
+  .scan-paste:empty::before{content:'Tekan lama di sini lalu pilih "Tempel"'; color:#9d97d6;}
+  .scan-paste img{max-width:100%; max-height:60px;}
+  .scan-paste-steps{font-size:11.5px; color:var(--txt-3,#8a87b8); line-height:1.5; margin-top:6px;}
+  .scan-diag{font-size:11px; color:var(--txt-3,#8a87b8); cursor:pointer; max-width:320px;}
+  .scan-diag span{display:none; margin-top:4px; font-family:ui-monospace,monospace; white-space:pre-wrap; text-align:left;}
+  .scan-diag.open span{display:block;}
+  .err-code{display:block; margin-top:8px; font-size:11px; opacity:.6;}
+  .scan-tips{width:100%; max-width:320px; text-align:left; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:14px; padding:12px 14px; font-size:12px; color:var(--txt-2); line-height:1.7;}
+  .scan-tips b{color:var(--txt-1); display:block; margin-bottom:2px; font-size:12px;}
+  .scan-loc-static{font-size:11.5px; color:var(--txt-2);}
+  .ai-note{margin:0 18px 10px; font-size:11.5px; color:#e8b923; background:rgba(232,185,35,0.08); border:1px solid rgba(232,185,35,0.3); border-radius:12px; padding:10px 12px; line-height:1.5;}
+  .sync-pill{display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--txt-3); margin-top:8px;}
+  .sync-pill i{width:7px; height:7px; border-radius:50%; background:var(--txt-3); display:inline-block;}
+  .sync-pill.ok i{background:var(--safe);}
+  .bubble b{font-weight:700;}
+  /* ---------- Kuis Live ---------- */
+  #view-live{padding-bottom:24px;}
+  .live-hero{display:flex; gap:14px; align-items:center; padding:8px 20px 16px;}
+  .live-hero h3{font-size:17px; margin-bottom:4px;}
+  .live-hero p{font-size:12.5px; color:var(--txt-2); line-height:1.55;}
+  .live-hero-art{display:grid; grid-template-columns:1fr 1fr; gap:5px; flex-shrink:0;}
+  .live-hero-art span{width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px;}
+  .live-card{margin:0 20px 14px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:16px;}
+  .live-card h4{font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--violet); margin-bottom:10px;}
+  .live-lbl{font-size:11.5px; color:var(--txt-2); display:block; margin-bottom:5px;}
+  .live-join{display:flex; gap:10px;}
+  .live-join input{flex:1; text-align:center; letter-spacing:6px; font:700 20px Space Grotesk,sans-serif; text-transform:uppercase;}
+  .live-msg{font-size:12px; color:var(--txt-2); margin-top:8px; min-height:1px;}
+  .live-sub{font-size:11.5px; color:var(--txt-3); margin:14px 0 8px;}
+  .live-room{display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--card-2); border:1px solid var(--border); border-radius:14px; padding:11px 13px; margin-bottom:8px; color:var(--txt-1); font-family:inherit; cursor:pointer;}
+  .live-room b{font:700 16px Space Grotesk,sans-serif; letter-spacing:2px;}
+  .live-room span{flex:1; font-size:12.5px; display:flex; flex-direction:column;}
+  .live-room small{color:var(--txt-2); font-size:11px;}
+  .live-room i{font-style:normal; font-size:12px; color:#b9aefc; font-weight:600;}
+  .live-code-box{margin:4px 20px 14px; text-align:center; background:linear-gradient(135deg,rgba(139,108,246,0.25),rgba(79,125,243,0.18)); border:1px solid rgba(139,108,246,0.45); border-radius:20px; padding:18px;}
+  .live-code-box span{font-size:12px; color:var(--txt-2); display:block;}
+  .live-code-box b{display:block; font:700 52px/1.1 Space Grotesk,sans-serif; letter-spacing:10px; margin:4px 0 6px;}
+  .live-code-box small{font-size:11.5px; color:var(--txt-2);}
+  .live-players{display:flex; flex-wrap:wrap; gap:8px;}
+  .live-players span{background:var(--card-2); border:1px solid var(--border); border-radius:20px; padding:6px 12px; font-size:12.5px;}
+  .live-q-head{display:flex; justify-content:space-between; padding:4px 20px 8px; font-size:12px; color:var(--txt-2);}
+  .live-timer{margin:0 20px; height:8px; border-radius:8px; background:var(--card-2); overflow:hidden;}
+  #live-timer-fill{height:100%; width:100%; background:var(--grad); transition:width .2s linear;}
+  .live-timer-txt{text-align:right; padding:4px 20px 0; font-size:11.5px; color:var(--txt-2); font-variant-numeric:tabular-nums;}
+  .live-q{padding:12px 20px 14px; font:600 19px/1.35 Space Grotesk,sans-serif;}
+  .live-opts{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; padding:0 20px 14px;}
+  .live-opt{background:var(--c); border:none; border-radius:16px; min-height:88px; padding:12px; color:#fff; text-align:left; display:flex; flex-direction:column; gap:6px; cursor:pointer; font-family:inherit; box-shadow:inset 0 -4px 0 rgba(0,0,0,0.22); transition:transform .1s, opacity .2s;}
+  .live-opt:active{transform:scale(0.97);}
+  .live-opt:disabled{cursor:default;}
+  .live-opt .shape{font-size:16px; opacity:.9;}
+  .live-opt .txt{font-size:13.5px; font-weight:600; line-height:1.35;}
+  .live-opt.dim{opacity:.28;}
+  .live-opt.picked{outline:3px solid #fff; outline-offset:2px;}
+  .live-opt.right{outline:3px solid #5fd3a0; outline-offset:2px;}
+  .live-opt.right .txt::after{content:"  ✓";}
+  .live-opt.wrongpick{opacity:.55; outline:3px dashed rgba(255,255,255,.7); outline-offset:2px;}
+  .live-expl{margin:0 20px 14px; font-size:12.5px; color:var(--txt-2); line-height:1.6; background:rgba(255,255,255,0.04); border-radius:12px; padding:10px 12px;}
+  .live-expl:empty{display:none;}
+  .live-board{list-style:none; margin:0; padding:0;}
+  .live-board li{display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--border-soft); font-size:13.5px;}
+  .live-board li.me{background:rgba(124,108,246,0.16); border-radius:10px; padding-inline:8px;}
+  .live-board .rk{width:22px; color:var(--txt-3); font-weight:700; font-variant-numeric:tabular-nums;}
+  .live-board .nm{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .live-board b{font-variant-numeric:tabular-nums;}
+  .live-result{margin:4px 20px 6px; border-radius:18px; padding:16px; text-align:center;}
+  .live-result.ok{background:rgba(95,211,160,0.15); border:1px solid rgba(95,211,160,0.45);}
+  .live-result.no{background:rgba(255,119,119,0.12); border:1px solid rgba(255,119,119,0.4);}
+  .live-result b{display:block; font:700 24px Space Grotesk,sans-serif;}
+  .live-result span{font-size:12.5px; color:var(--txt-2);}
+  .live-podium{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:8px; padding:10px 20px 16px;}
+  .pod{border-radius:14px 14px 4px 4px; text-align:center; padding:10px 6px; display:flex; flex-direction:column; gap:3px; min-width:0;}
+  .pod span{font-size:12.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .pod b{font:700 15px Space Grotesk,sans-serif;}
+  .pod i{font:700 26px Space Grotesk,sans-serif; font-style:normal; opacity:.85;}
+  .pod.p1{height:150px; background:linear-gradient(180deg,#f5c84c,#b88a1a);}
+  .pod.p2{height:118px; background:linear-gradient(180deg,#c9cfe0,#8a91a8);}
+  .pod.p3{height:96px; background:linear-gradient(180deg,#e0a070,#9c5c34);}
+  .pod.empty{visibility:hidden;}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--safe);}
+</style>
+
+<div id="phone">
+  <canvas id="stars-bg"></canvas>
+
+  <!-- SPLASH -->
+  <div class="view active" id="view-splash">
+    <div></div>
+    <div>
+      <div class="splash-orbit">
+        <svg viewBox="0 0 150 150">
+          <ellipse cx="75" cy="75" rx="60" ry="24" fill="none" stroke="url(#g1)" stroke-width="2" transform="rotate(-18 75 75)"/>
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b6cf6"/><stop offset="1" stop-color="#4f7df3"/></linearGradient></defs>
+          <circle cx="75" cy="75" r="30" fill="url(#g1)" opacity="0.15"/>
+          <circle cx="75" cy="75" r="22" fill="url(#g1)"/>
+          <circle cx="128" cy="58" r="3" fill="#fff"/>
+          <circle cx="30" cy="100" r="2" fill="#fff"/>
+          <circle cx="110" cy="115" r="2" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="brand-name">Astro<span>Learn</span></div>
+      <div class="brand-tag">Your Astronomy Learning Companion</div>
+      <div class="splash-head">Jelajahi alam semesta.<br><span class="accent">Tanyakan apa saja.</span></div>
+      <p class="splash-sub">Kenali objek langit lewat kamera, jelajahi peta langit real-time, dan tanya jawab astronomi bersama AI — semuanya dalam satu aplikasi.</p>
+      <div class="dots"><span class="on"></span><span></span><span></span></div>
+    </div>
+    <div style="width:100%">
+      <button class="btn-primary" onclick="goto('login')">Mulai Sekarang</button>
+    </div>
+  </div>
+
+  <!-- LOGIN / SETUP PROFIL -->
+  <div class="view" id="view-login" style="justify-content:center; padding:32px 28px; text-align:center; align-items:center;">
+    <div class="splash-orbit" style="width:96px;height:96px;margin-bottom:8px;">
+      <svg viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="30" fill="url(#g1)" opacity="0.15"/>
+        <circle cx="75" cy="75" r="22" fill="url(#g1)"/>
+      </svg>
+    </div>
+    <h2 style="font-size:21px;margin-bottom:6px;">Masuk sebagai Astronom</h2>
+    <p style="color:var(--txt-2); font-size:12.5px; line-height:1.6; max-width:300px; margin-bottom:26px;">Masukkan nama panggilanmu. AstroLearn akan menyapa dan mengenalimu selama memakai aplikasi ini.</p>
+    <div style="width:100%; max-width:320px; text-align:left;">
+      <label style="font-size:11.5px;color:var(--txt-2);display:block;margin-bottom:6px;">Nama Panggilan</label>
+      <input type="text" id="login-name-input" class="modal-input" placeholder="Contoh: Rian" maxlength="30" onkeydown="if(event.key==='Enter')submitLogin()">
+      <div id="login-progress" style="display:none; margin-top:16px; font-size:12px; color:var(--txt-2); text-align:center;">
+        <div class="spinner" style="display:inline-block; vertical-align:middle; margin-right:8px;"></div>
+        <span id="login-progress-text">Menyiapkan izin lokasi & kamera...</span>
+      </div>
+      <button class="btn-primary" style="margin-top:20px;" onclick="submitLogin()" id="login-submit-btn">Mulai Belajar</button>
+      <button class="btn-ghost" style="margin-top:10px;" onclick="skipLogin()">Lewati (pakai nama 'Astronom')</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="view" id="view-home">
+    <div class="topbar">
+      <div>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </div>
+      <div class="avatar">🛰️</div>
+    </div>
+    <div class="home-hero">
+      <h1 id="home-greeting">Halo, Astronom! ✨</h1>
+      <p>Ada yang ingin kamu pelajari tentang alam semesta hari ini?</p>
+    </div>
+    <div class="card-list">
+      <div class="feature-card" onclick="goto('chat')">
+        <div class="fc-icon">🤖</div>
+        <div class="fc-body">
+          <h3>Chat AI Astronomi</h3>
+          <p>Tanyakan apa saja tentang astronomi, dan AI akan menjawabnya untukmu.</p>
+          <div class="fc-cta">Mulai Chat →</div>
+        </div>
+      </div>
+      <div class="feature-card" onclick="goto('skymap')">
+        <div class="fc-icon">🌌</div>
+        <div class="fc-body">
+          <h3>Sky Map</h3>
+          <p>Jelajahi langit malam secara real-time sesuai lokasimu.</p>
+          <div class="fc-cta">Lihat Sky Map →</div>
+        </div>
+      </div>
+      <div class="feature-card" onclick="goto('scan')">
+        <div class="fc-icon">📷</div>
+        <div class="fc-body">
+          <h3>Scan Objek Langit</h3>
+          <p>Arahkan kamera ke langit, AI bantu mengenali bintang atau planet yang terlihat.</p>
+          <div class="fc-cta">Mulai Scan →</div>
+        </div>
+      </div>
+      <div class="feature-card" onclick="goto('live')">
+        <div class="fc-icon">🏆</div>
+        <div class="fc-body">
+          <h3>Kuis Live</h3>
+          <p>Adu cepat menjawab kuis astronomi bersama teman secara real-time.</p>
+          <div class="fc-cta">Main Bareng →</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Topik Populer</div>
+    <div class="chip-row" id="topic-chips"></div>
+    <div style="height:6px"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view" id="view-chat">
+    <div class="chat-header">
+      <div class="icon-btn" onclick="goto('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <h2>Chat AI Astronomi</h2>
+      <div class="quiz-btn" onclick="openQuizSetup()">🧪 Kuis</div>
+    </div>
+    <div class="ai-note" id="chat-unavail" hidden></div>
+    <div class="chat-scroll" id="chat-scroll"></div>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Tanyakan tentang astronomi..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="send-btn" onclick="sendChat()"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+    </div>
+  </div>
+
+  <!-- SKY MAP -->
+  <div class="view" id="view-skymap" style="position:relative;">
+    <div class="back-row">
+      <div class="icon-btn" onclick="goto('home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <h2 style="flex:1;font-size:16px;">Sky Map</h2>
+      <div class="icon-btn" onclick="openManualLocation()" title="Ubah lokasi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+    </div>
+    <div class="skymap-loc">
+      <div class="dot" id="loc-dot"></div>
+      <div class="loc-txt">
+        <b id="loc-name">Mencari lokasi...</b>
+        <small id="loc-sub">Mengaktifkan GPS</small>
+      </div>
+      <div class="loc-time">
+        <div id="loc-clock">--:--:--</div>
+        <div id="loc-date">--</div>
+      </div>
+    </div>
+    <div id="loc-hint" class="loc-hint" hidden>
+      <p>Peta memakai lokasi bawaan Jakarta. Pilih kotamu agar posisi bintang dan planet akurat.</p>
+      <button class="mini-btn" onclick="openManualLocation()">Pilih Kota</button>
+    </div>
+    <div id="skymap-wrap">
+      <canvas id="skymap-canvas" aria-label="Peta langit 3D. Geser untuk melihat sekeliling, cubit untuk zoom, ketuk objek untuk detail."></canvas>
+      <div class="sky-ov sky-heading" id="sky-heading">Menghadap Selatan</div>
+      <div class="sky-ov sky-dirs">
+        <button class="sky-btn" onclick="faceDirection(0)" title="Hadap utara">U</button>
+        <button class="sky-btn" onclick="faceDirection(90)" title="Hadap timur">T</button>
+        <button class="sky-btn" onclick="faceDirection(180)" title="Hadap selatan">S</button>
+        <button class="sky-btn" onclick="faceDirection(270)" title="Hadap barat">B</button>
+      </div>
+      <div class="sky-ov sky-zoom">
+        <button class="sky-btn" onclick="faceDirection(Sky.yaw,90)" title="Lihat ke zenit">↑</button>
+        <button class="sky-btn" onclick="zoomSky(0.8)" title="Perbesar">+</button>
+        <button class="sky-btn" onclick="zoomSky(1.25)" title="Perkecil">−</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="layer-chip active" data-l="con" onclick="toggleSkyLayer('con')">Rasi</button>
+      <button class="layer-chip active" data-l="planet" onclick="toggleSkyLayer('planet')">Planet & Bulan</button>
+      <button class="layer-chip active" data-l="milky" onclick="toggleSkyLayer('milky')">Bima Sakti</button>
+      <button class="layer-chip active" data-l="deep" onclick="toggleSkyLayer('deep')">Deep Sky</button>
+      <button class="layer-chip" data-l="grid" onclick="toggleSkyLayer('grid')">Grid</button>
+    </div>
+    <div class="sky-time">
+      <div class="sky-time-top"><span>Waktu langit</span><b id="sky-time-label">Sekarang</b><button class="mini-btn" id="sky-time-reset" style="padding:4px 10px;min-height:28px;" onclick="document.getElementById('sky-time').value=0;setSkyTime(0)" hidden>Sekarang</button></div>
+      <input type="range" id="sky-time" min="-12" max="12" step="0.25" value="0" oninput="setSkyTime(this.value)" aria-label="Geser waktu langit">
+    </div>
+    <div class="skymap-cta" onclick="goto('scan')">
+      <div class="grow">
+        <h4>Kenali Lewat Foto</h4>
+        <p>Foto langit, lalu AI mengenali bintang atau planetnya.</p>
+      </div>
+      <div class="round-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>
+
+    <div id="manual-loc-overlay" class="modal-overlay" onclick="if(event.target===this)closeManualLocation()">
+      <div class="modal-card">
+        <div class="sheet-handle"></div>
+        <h3 style="font-size:16px;margin-bottom:4px;">Lokasi Pengamatan</h3>
+        <p style="font-size:11.5px;color:var(--txt-2);margin-bottom:14px;">Peta langit dihitung dari lokasi dan waktu ini.</p>
+        <label for="loc-city" style="font-size:11.5px;color:var(--txt-2);display:block;margin-bottom:5px;">Kota</label>
+        <select id="loc-city" class="modal-select" onchange="onCityChange()"></select>
+        <div class="coord-row">
+          <div><label for="manual-loc-lat">Latitude (-90 s/d 90)</label><input type="number" step="any" id="manual-loc-lat" class="modal-input" placeholder="-6.2088" oninput="document.getElementById('loc-city').value='__manual'"></div>
+          <div><label for="manual-loc-lon">Longitude (-180 s/d 180)</label><input type="number" step="any" id="manual-loc-lon" class="modal-input" placeholder="106.8456" oninput="document.getElementById('loc-city').value='__manual'"></div>
+        </div>
+        <button class="mini-btn" style="margin-top:12px;" id="gps-btn" onclick="tryGPS()">Coba deteksi GPS</button>
+        <div class="sheet-actions" style="margin-top:20px;">
+          <button class="secondary" onclick="closeManualLocation()">Batal</button>
+          <button class="primary" onclick="submitManualLocation()">Terapkan</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sheet-overlay" onclick="if(event.target===this)closeSheet()">
+      <div id="obj-sheet">
+        <div class="sheet-handle"></div>
+        <h3 id="sheet-title">-</h3>
+        <div class="sheet-meta" id="sheet-meta">-</div>
+        <div class="sheet-actions">
+          <button class="secondary" onclick="closeSheet()">Tutup</button>
+          <button class="secondary" id="sheet-fav" onclick="favSelected()">☆ Simpan</button>
+          <button class="primary" onclick="askAboutSelected()">Tanya AI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCAN -->
+  <div class="view" id="view-scan" style="position:relative;">
+    <div class="scan-topbar">
+      <div class="icon-btn" onclick="scanBack()" aria-label="Kembali"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <h2 style="font-size:15px;">Scan Objek Langit</h2>
+      <div style="width:38px"></div>
+    </div>
+    <div id="scan-live" class="scan-pick">
+      <div class="scan-art" aria-hidden="true">
+        <svg viewBox="0 0 300 240">
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b6cf6"/><stop offset="1" stop-color="#4f7df3"/></linearGradient></defs>
+          <g fill="#eef0ff">
+            <circle cx="62" cy="62" r="3.2"/><circle cx="104" cy="96" r="2.4"/><circle cx="150" cy="84" r="3.6"/><circle cx="196" cy="102" r="2.4"/><circle cx="238" cy="66" r="3.2"/>
+            <circle cx="40" cy="150" r="1.4"/><circle cx="270" cy="160" r="1.6"/><circle cx="120" cy="30" r="1.4"/><circle cx="210" cy="28" r="1.2"/><circle cx="80" cy="190" r="1.2"/>
+          </g>
+          <path d="M62 62L104 96L150 84L196 102L238 66" stroke="#7c6cf6" stroke-width="1.4" fill="none" opacity=".8"/>
+          <circle cx="232" cy="170" r="20" fill="#e9e9f2"/><circle cx="240" cy="164" r="20" fill="#0d0b2c"/>
+          <rect x="70" y="40" width="160" height="140" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+          <path d="M70 70V58a18 18 0 0 1 18-18h12M200 40h12a18 18 0 0 1 18 18v12M230 150v12a18 18 0 0 1-18 18h-12M100 180H88a18 18 0 0 1-18-18v-12" stroke="url(#sg)" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <text x="150" y="122" text-anchor="middle" fill="#c9c7ee" font-size="11" font-family="Inter,sans-serif">Biduk</text>
+        </svg>
+      </div>
+      <h3>Kenali objek di langit</h3>
+      <p>Foto langit malam dengan kamera HP atau pilih foto dari galeri. AI akan mengenali bintang, planet, Bulan, atau rasi di dalamnya.</p>
+      <div class="scan-btns" id="scan-btns">
+        <button class="btn-primary" id="btn-live-cam" onclick="openLiveCamera()" hidden>📷 Buka Kamera</button>
+        <label class="btn-primary file-btn" id="lbl-native-cam" onclick="scanPickStarted('kamera HP')"><span id="lbl-native-txt">📷 Buka Kamera</span><input type="file" id="file-camera" accept="image/*" capture="environment" class="file-hide" onchange="handleFileFallback(event)"></label>
+        <label class="btn-ghost file-btn" onclick="scanPickStarted('galeri')">🖼️ Pilih dari Galeri<input type="file" id="file-fallback" accept="image/*" class="file-hide" onchange="handleFileFallback(event)"></label>
+        <div class="scan-drop-hint">Bintang redup? Di aplikasi kamera HP pilih mode Malam agar fotonya lebih terang.</div>
+        <div class="scan-drop-hint">Di komputer: seret foto ke sini atau tempel (Ctrl+V).</div>
+      </div>
+      <div class="cam-notice" id="cam-notice" hidden></div>
+      <div class="scan-paste-wrap" id="scan-paste-wrap" hidden>
+        <div class="scan-paste-title">📋 Di aplikasi Claude: tempel foto</div>
+        <div class="scan-paste" id="scan-paste" contenteditable="true" aria-label="Kotak tempel foto"></div>
+        <div class="scan-paste-steps">1. Buka Galeri, pilih foto langit → <b>Salin</b> (atau salin lewat clipboard keyboard).<br>2. Kembali ke sini, <b>tekan lama</b> kotak di atas → <b>Tempel</b>.</div>
+      </div>
+      <div class="scan-help" id="scan-help" hidden>
+        <b>Kamera atau galeri tidak terbuka?</b>
+        Aplikasi Claude di HP kadang memblokir kamera dan galeri untuk halaman seperti AstroLearn. Buka AstroLearn di <b>browser HP</b> (Chrome atau Samsung Internet) di claude.ai dengan akun yang sama, maka kamera berjalan normal.
+        <div class="scan-help-btns">
+          <a class="btn-primary file-btn" id="open-browser-link" href="#" target="_blank" rel="noopener">Buka di browser</a>
+          <button class="btn-ghost" onclick="copyAppLink()">Salin link</button>
+        </div>
+      </div>
+      <div class="ai-note" id="scan-unavail" style="margin:0;max-width:320px;" hidden></div>
+      <div class="scan-loc-static">📍 <span id="scan-loc-txt">Jakarta</span> · <a href="#" onclick="event.preventDefault();openManualLocation()" style="color:#b9aefc;">ubah</a></div>
+      <div class="scan-diag" id="scan-diag" onclick="this.classList.toggle('open')">ℹ️ Info diagnosa<span id="scan-diag-txt"></span></div>
+      <div class="scan-tips"><b>Tips foto langit</b>Sandarkan HP agar tidak goyang, matikan lampu kilat, dan jauhi lampu jalan. Foto Bulan atau planet terang paling mudah dikenali.</div>
+    </div>
+    <div id="scan-cam" class="scan-cam" hidden>
+      <video id="scan-video" playsinline muted autoplay></video>
+      <div class="scan-frame"><div class="reticle"></div></div>
+      <div class="cam-status" id="cam-status"><div class="spinner"></div><span id="cam-status-txt">Menyalakan kamera…</span></div>
+      <div class="scan-hint" id="cam-hint">Arahkan ke Bulan, planet terang, atau rasi bintang di dalam kotak. Tahan HP agar tidak goyang.</div>
+      <div class="cam-flash" id="cam-flash"></div>
+      <div class="scan-controls">
+        <button class="upload-btn" onclick="camPickGallery()" aria-label="Pilih dari galeri">🖼️</button>
+        <button class="capture-btn" id="capture-btn" onclick="captureFrame()" aria-label="Ambil foto" disabled></button>
+        <button class="upload-btn" id="cam-switch" onclick="switchCamera()" aria-label="Ganti kamera depan atau belakang" hidden>🔄</button>
+        <div id="cam-switch-spacer" style="width:46px;"></div>
+      </div>
+    </div>
+    <div id="scan-result-wrap" style="display:none;"></div>
+  </div>
+
+  <!-- KUIS LIVE -->
+  <div class="view" id="view-live">
+    <div class="back-row">
+      <div class="icon-btn" onclick="confirmLeaveLive()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></div>
+      <h2 style="flex:1;font-size:16px;">Kuis Live</h2>
+    </div>
+    <div id="live-root" style="padding-top:8px;"></div>
+  </div>
+
+  <!-- FAVORIT -->
+  <div class="view" id="view-favorit">
+    <div class="topbar"><h2 style="font-size:17px;">Favorit</h2><div style="width:38px"></div></div>
+    <div class="list-wrap" id="fav-list"></div>
+  </div>
+
+  <!-- PROFIL -->
+  <div class="view" id="view-profil">
+    <div class="profile-hero">
+      <div class="profile-avatar">🧑‍🚀</div>
+      <h2 style="font-size:18px;" id="profile-name">Astronom</h2>
+      <p style="color:var(--txt-2); font-size:12.5px; margin-top:4px;">Pelajar ASTROLEARN</p>
+      <button class="btn-ghost" style="width:auto; padding:8px 18px; margin-top:12px; font-size:12px;" onclick="openEditName()">✏️ Ganti Nama</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><b id="stat-scan">0</b><span>Objek Discan</span></div>
+      <div class="stat-box"><b id="stat-chat">0</b><span>Pertanyaan</span></div>
+      <div class="stat-box"><b id="stat-fav">0</b><span>Favorit</span></div>
+    </div>
+    <div class="section-label" style="padding-top:4px;">Riwayat Belajar</div>
+    <div class="list-wrap" id="study-history-list" style="padding-top:6px;"></div>
+    <div class="settings-item">
+      <div class="grow"><h4>Lokasi Pengamatan</h4><p id="profil-loc">Jakarta (bawaan)</p></div>
+      <button class="mini-btn" onclick="openManualLocation()">Ubah</button>
+    </div>
+    <div class="settings-item" style="border-bottom:none;">
+      <div class="grow"><h4>Waktu</h4><p>Mengikuti zona waktu perangkat</p></div>
+    </div>
+    <div class="about-box">
+      <h4 style="font-size:12px;color:var(--violet);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Tentang ASTROLEARN</h4>
+      <p>ASTROLEARN adalah aplikasi pembelajaran astronomi terintegrasi yang menggabungkan peta langit, identifikasi objek berbasis kamera, dan asisten belajar AI untuk mendukung pembelajaran astronomi mandiri bagi pemula.</p>
+      <p style="margin-top:8px;font-size:11px;color:var(--txt-3);">Nama, favorit, dan riwayatmu tersimpan di perangkat ini saja. Pertanyaan dan foto dikirim ke Google Gemini untuk dianalisis.</p>
+      <div class="sync-pill" id="sync-pill"><i></i><span>Tersimpan di perangkat ini</span></div>
+    </div>
+    <div style="padding:0 20px 20px; display:flex; flex-direction:column; gap:10px;">
+      <button class="btn-ghost" onclick="clearChatHistory()">🧹 Hapus Riwayat Chat</button>
+      <button class="btn-ghost" style="color:var(--danger); border-color:rgba(255,119,119,0.3);" onclick="resetAllData()">Hapus Semua Data & Keluar</button>
+    </div>
+  </div>
+
+  <div id="edit-name-overlay" class="modal-overlay" onclick="if(event.target===this)closeEditName()">
+    <div class="modal-card">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:16px;margin-bottom:16px;">Ganti Nama Panggilan</h3>
+      <input type="text" id="edit-name-input" class="modal-input" maxlength="30" placeholder="Nama panggilan" onkeydown="if(event.key==='Enter')submitEditName()">
+      <div class="sheet-actions" style="margin-top:18px;">
+        <button class="secondary" onclick="closeEditName()">Batal</button>
+        <button class="primary" onclick="submitEditName()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <div class="nav-item active" data-v="home" onclick="goto('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      Beranda
+    </div>
+    <div class="nav-item" data-v="chat" onclick="goto('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 3v-4.5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      Chat
+    </div>
+    <div class="nav-item" data-v="skymap" onclick="goto('skymap')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18 13 13 0 0 1 0-18z"/></svg>
+      Sky Map
+    </div>
+    <div class="nav-item" data-v="favorit" onclick="goto('favorit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.35-9.5-8.5C.5 8.5 3 5 6.5 5c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 5 23.5 8.5 21.5 12.5 19 16.65 12 21 12 21z"/></svg>
+      Favorit
+    </div>
+    <div class="nav-item" data-v="profil" onclick="goto('profil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      Profil
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="confirm-overlay" class="modal-overlay" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal-card">
+    <div class="sheet-handle"></div>
+    <h3 id="confirm-title" style="font-size:16px;margin-bottom:6px;">-</h3>
+    <p id="confirm-body" style="font-size:12.5px;color:var(--txt-2);line-height:1.6;"></p>
+    <div class="sheet-actions" style="margin-top:18px;">
+      <button class="secondary" onclick="document.getElementById('confirm-overlay').classList.remove('show')">Batal</button>
+      <button class="primary" id="confirm-ok" style="background:linear-gradient(135deg,#f77,#e04a6a);">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ OVERLAY -->
+<div id="quiz-overlay">
+  <div id="quiz-card"></div>
+</div>
+
+<script>
+/* Pengganti AI claude.ai saat dipasang di hosting sendiri: memanggil /api/ai */
+(function(){
+  if(window.claude) return;
+  const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b);});
+  async function call(input,opts,json){
+    opts=opts||{};
+    const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+    const images=await Promise.all((opts.images||[]).map(async b=>({mimeType:b.type||'image/jpeg',data:await toB64(b)})));
+    let r;
+    try{ r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,images,json}),signal:opts.signal}); }
+    catch(e){ throw {code:'network'}; }
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d||!d.text) throw {code:(d&&d.code)||(r.status===404?'unavailable_here':'server_'+r.status)};
+    return d.text;
+  }
+  async function sample(input,opts){
+    const text=await call(input,opts,false);
+    if(opts&&opts.onText) opts.onText({text,delta:text});
+    return {text};
+  }
+  sample.json=async(input,opts)=>{
+    const t=(await call(input,opts,true)).replace(/^```(?:json)?|```$/gm,'').trim();
+    try{ return JSON.parse(t); }catch(e){ throw {code:'invalid_json'}; }
+  };
+  sample.limits=async()=>({images:true});
+  window.claude={use:async name=>name==='sample'?sample:null};
+})();
+</script>
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+const State = {
+  view:'splash',
+  location:null, // {lat,lon,name}
+  gpsEnabled:false,
+  skyFilter:'constellation',
+  selectedObj:null,
+  chatHistory:[], // {role,text,time}
+  favorites:[], // {type,name,desc,icon}
+  stats:{scan:0, chat:0},
+  quizTopic:null,
+  compassMode:false,
+  compassHeading:0,
+  compassSupported:null, // null=belum dicek, true/false setelah dicek
+  lastScanResult:null,
+  userName:'',
+  loggedIn:false,
+  hasChattedBefore:false,
+  savedLocation:null, // {lat,lon,name} pilihan pengguna
+  updatedAt:0,
+  chatBusy:false
+};
+
+/* ============================================================
+   PENYIMPANAN
+   localStorage untuk tampilan instan, lalu disinkronkan ke database
+   pribadi pengguna di claude.ai (data/users/<id>/app) agar ikut ke
+   perangkat lain. Tanpa claude.ai, aplikasi tetap jalan dengan localStorage.
+============================================================ */
+const STORE_KEY='astrolearn:v2';
+let DB_DOC=null, dbWriting=false, dbPending=false, dbTimer=null;
+function snapshotState(){
+  return {
+    userName:State.userName, loggedIn:State.loggedIn,
+    favorites:State.favorites.slice(0,100),
+    stats:State.stats,
+    chatHistory:State.chatHistory.slice(-60).map(m=>({role:m.role,text:String(m.text).slice(0,6000),time:m.time,error:!!m.error})),
+    hasChattedBefore:State.hasChattedBefore,
+    savedLocation:State.savedLocation,
+    updatedAt:State.updatedAt||0
+  };
+}
+function applySnapshot(d){
+  if(!d || typeof d!=='object') return;
+  if(typeof d.userName==='string') State.userName=d.userName.slice(0,30);
+  State.loggedIn=!!d.loggedIn;
+  if(Array.isArray(d.favorites)) State.favorites=d.favorites.filter(f=>f&&typeof f.name==='string').map(f=>({name:String(f.name),desc:String(f.desc||''),icon:String(f.icon||'⭐')}));
+  if(d.stats) State.stats={scan:+d.stats.scan||0, chat:+d.stats.chat||0};
+  if(Array.isArray(d.chatHistory)) State.chatHistory=d.chatHistory.filter(m=>m&&typeof m.text==='string'&&(m.role==='user'||m.role==='bot'));
+  State.hasChattedBefore=!!d.hasChattedBefore;
+  const L=d.savedLocation;
+  State.savedLocation = (L && isFinite(L.lat) && isFinite(L.lon)) ? {lat:+L.lat, lon:+L.lon, name:String(L.name||'Lokasi Manual').slice(0,40)} : null;
+  State.updatedAt=+d.updatedAt||0;
+}
+function saveState(){
+  State.updatedAt=Date.now();
+  const snap=snapshotState();
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(snap)); }catch(e){}
+  if(DB_DOC){ clearTimeout(dbTimer); dbTimer=setTimeout(flushDb, 700); }
+}
+async function flushDb(){
+  if(!DB_DOC) return;
+  if(dbWriting){ dbPending=true; return; }
+  dbWriting=true;
+  try{ await DB_DOC.set(snapshotState()); setSync(true); }
+  catch(e){ setSync(false, e && e.code==='quota_exceeded' ? 'Penyimpanan penuh — hapus riwayat chat' : 'Gagal sinkron, tersimpan di perangkat'); }
+  dbWriting=false;
+  if(dbPending){ dbPending=false; flushDb(); }
+}
+function setSync(ok, msg){
+  const el=document.getElementById('sync-pill'); if(!el) return;
+  el.classList.toggle('ok', !!ok);
+  el.querySelector('span').textContent = ok ? 'Tersinkron dengan akun claude.ai-mu' : (msg||'Tersimpan di perangkat ini');
+}
+function loadLocal(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw) applySnapshot(JSON.parse(raw)); }catch(e){}
+}
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}), ms))]); }
+async function initCloud(){
+  if(!window.claude || typeof window.claude.use!=='function') return;
+  try{
+    const [db,user]=await Promise.all([claude.use('db'), claude.use('user')]);
+    if(!db || !user) return;
+    const id=await user.id();
+    if(!id) return;
+    const ref=db.doc('data/users/'+id+'/app');
+    const snap=await withTimeout(ref.get(), 10000);
+    DB_DOC=ref;
+    if(snap.exists){
+      const d=snap.data()||{};
+      if((+d.updatedAt||0) > (State.updatedAt||0)){
+        applySnapshot(d);
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(snapshotState())); }catch(e){}
+        refreshAllUI();
+        setSync(true);
+      } else if((State.updatedAt||0) > (+d.updatedAt||0)) flushDb();
+      else setSync(true);
+    } else if(State.loggedIn){ flushDb(); }
+  }catch(e){ /* tetap pakai data lokal */ }
+}
+function refreshAllUI(){
+  if(State.loggedIn){
+    applyUserName(State.userName||'Astronom');
+    if(State.view==='splash'||State.view==='login') goto('home');
+  }
+  applySavedLocation();
+  renderChat();
+  if(State.view==='favorit') renderFavorites();
+  if(State.view==='profil') renderProfile();
+}
+
+/* ============================================================
+   AI (Claude lewat akun claude.ai pengguna — tanpa API key)
+============================================================ */
+let samplePromise=null;
+function getSample(){
+  if(!samplePromise){
+    samplePromise = (window.claude && typeof window.claude.use==='function')
+      ? claude.use('sample').catch(()=>null)
+      : Promise.resolve(null);
+  }
+  return samplePromise;
+}
+async function needSample(){
+  const s=await getSample();
+  if(!s) throw {code:'unavailable_here'};
+  return s;
+}
+function aiErrorMessage(e){
+  const c=e && e.code;
+  const M={
+    unavailable_here:'Server AI belum terpasang (/api/ai tidak ditemukan).',
+    network:'Tidak ada koneksi ke server. Cek internetmu.',
+    no_key:'API key belum diisi di pengaturan server.',
+    not_granted:'Izin memakai AI belum diberikan. Izinkan lewat menu Permissions di aplikasi ini, lalu coba lagi.',
+    rate_limited:'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
+    refused:'Maaf, permintaan ini tidak dapat diproses. Coba pertanyaan lain seputar astronomi.',
+    prompt_too_large:'Percakapan sudah terlalu panjang. Hapus riwayat chat di Profil lalu coba lagi.',
+    image_rejected:'Foto ini tidak dapat diproses. Coba foto lain (JPG atau PNG).',
+    images_unavailable:'Tampilan ini belum bisa mengirim foto ke Claude. Coba buka AstroLearn lewat browser HP (Chrome/Safari) di claude.ai.',
+    session_expired:'Sesi claude.ai berakhir. Muat ulang halaman lalu coba lagi.',
+    invalid_json:'Jawaban AI tidak lengkap. Coba lagi.',
+    empty_completion:'AI tidak memberikan jawaban. Coba lagi.',
+    sampling_disabled:'Fitur AI dinonaktifkan untuk akun ini.',
+    capability_disabled:'Fitur AI sedang tidak tersedia.',
+    timeout:'AI terlalu lama menjawab. Coba lagi.'
+  };
+  if(e && e.reason==='usage_limit') return 'Batas pemakaian Claude di akunmu sudah tercapai. Coba lagi nanti.';
+  return M[c] || 'Layanan AI sedang bermasalah. Coba lagi sebentar lagi.';
+}
+function formatAI(text){
+  // teks AI selalu di-escape dulu, lalu format ringan: **tebal**, baris baru
+  let h=String(text||'').trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/^#{1,4}\s*/gm,'').replace(/^[-*]\s+/gm,'• ');
+  return h.replace(/\n/g,'<br>');
+}
+async function checkAIAvailability(){
+  const s=await getSample();
+  const chatNote=document.getElementById('chat-unavail');
+  const scanNote=document.getElementById('scan-unavail');
+  ScanDiag.ai=s?'ya':'tidak'; ScanDiag.img=s?'cek…':'tidak'; renderScanDiag();
+  // Tombol kamera TIDAK lagi disembunyikan: kamera tetap bisa dipakai walau AI foto
+  // tidak tersedia; hasilnya lalu dicocokkan dengan objek terang di langit saat ini.
+  if(!s){
+    AIImages=false;
+    const msg=aiErrorMessage({code:'unavailable_here'})+' Sky Map tetap bisa dipakai.';
+    chatNote.textContent=msg; chatNote.hidden=false;
+    scanNote.textContent='Analisis foto oleh AI hanya berjalan di claude.ai. Kamera tetap bisa dipakai: fotomu akan dicocokkan dengan objek terang yang sedang ada di langitmu.'; scanNote.hidden=false;
+    return;
+  }
+  try{
+    const lim=await s.limits();
+    AIImages=!!(lim&&lim.images);
+    ScanDiag.img=AIImages?'ya':'tidak'; renderScanDiag();
+    if(!AIImages){
+      scanNote.textContent='Tampilan ini belum bisa mengirim foto ke AI. Kamera tetap bisa dipakai: fotomu akan dicocokkan dengan objek terang di langitmu. Untuk analisis AI, buka AstroLearn lewat browser HP.'; scanNote.hidden=false;
+      document.getElementById('scan-help').hidden=false;
+    }
+  }catch(e){ AIImages=null; ScanDiag.img='error '+((e&&e.code)||''); renderScanDiag(); }
+}
+let AIImages=null; // null = belum diketahui
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function goto(v){
+  // Gerbang login: selain splash & login sendiri, semua layar butuh nama pengguna dulu
+  if(v!=='splash' && v!=='login' && !State.loggedIn){ v='login'; }
+  // Saat meninggalkan layar Chat dengan ada riwayat, tandai supaya Riwayat Belajar muncul di Profil
+  if(State.view==='chat' && v!=='chat' && State.chatHistory.some(m=>m.role==='user')){
+    if(!State.hasChattedBefore){ State.hasChattedBefore = true; saveState(); }
+  }
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active', el.dataset.v===v));
+  document.getElementById('bottomnav').style.display = (v==='chat'||v==='scan'||v==='splash'||v==='login'||v==='live') ? 'none' : 'flex';
+  document.getElementById('phone').scrollTop = 0;
+  State.view=v;
+  if(v==='skymap'){ initSkyMapIfNeeded(); }
+  if(v==='scan'){ initScanIfNeeded(); }
+  if(v==='favorit'){ renderFavorites(); }
+  if(v==='live'){ initLiveLobby(); renderLive(); }
+  if(v==='profil'){ renderProfile(); }
+  if(v!=='scan'){ closeLiveCamera(); }
+  window.scrollTo(0,0);
+}
+function stopCameraAndGoto(v){ closeLiveCamera(); goto(v); }
+
+/* ============================================================
+   LOGIN / ONBOARDING
+============================================================ */
+function applyUserName(name){
+  State.userName = name;
+  const g=document.getElementById('home-greeting'); if(g) g.textContent = `Halo, ${name}! ✨`;
+  const pn=document.getElementById('profile-name'); if(pn) pn.textContent = name;
+}
+function primePermissionsThenGoHome(){
+  State.loggedIn = true;
+  saveState();
+  goto('home');
+}
+function submitLogin(){
+  const input=document.getElementById('login-name-input');
+  const name=input.value.trim();
+  if(!name){ toast('Masukkan nama panggilanmu dulu'); return; }
+  applyUserName(name);
+  primePermissionsThenGoHome();
+}
+function skipLogin(){
+  applyUserName('Astronom');
+  primePermissionsThenGoHome();
+}
+function openEditName(){
+  document.getElementById('edit-name-input').value = State.userName;
+  document.getElementById('edit-name-overlay').classList.add('show');
+}
+function closeEditName(){ document.getElementById('edit-name-overlay').classList.remove('show'); }
+function submitEditName(){
+  const name=document.getElementById('edit-name-input').value.trim();
+  if(!name){ toast('Nama tidak boleh kosong'); return; }
+  applyUserName(name);
+  saveState();
+  closeEditName();
+  toast('Nama berhasil diubah');
+}
+function askConfirm(title, body, okLabel, onOk){
+  const ov=document.getElementById('confirm-overlay');
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-body').textContent=body;
+  const ok=document.getElementById('confirm-ok');
+  ok.textContent=okLabel;
+  ok.onclick=()=>{ ov.classList.remove('show'); onOk(); };
+  ov.classList.add('show');
+}
+function clearChatHistory(){
+  askConfirm('Hapus riwayat chat?','Semua percakapan dan riwayat belajar akan dihapus.','Hapus',()=>{
+    State.chatHistory=[]; State.hasChattedBefore=false;
+    saveState(); renderChat(); renderStudyHistory();
+    toast('Riwayat chat dihapus');
+  });
+}
+function resetAllData(){
+  askConfirm('Hapus semua data?','Nama, favorit, riwayat, statistik, dan lokasi akan dihapus dari akunmu dan perangkat ini.','Hapus Semua',async ()=>{
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){}
+    if(DB_DOC){ try{ await DB_DOC.delete(); }catch(e){} }
+    location.reload();
+  });
+}
+
+
+/* ============================================================
+   BACKGROUND STARFIELD (decorative)
+============================================================ */
+(function initBgStars(){
+  const c=document.getElementById('stars-bg');
+  function resize(){ c.width=c.parentElement.clientWidth; c.height=c.parentElement.clientHeight; }
+  resize(); window.addEventListener('resize',resize);
+  const ctx=c.getContext('2d');
+  const pts=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+0.2,tw:Math.random()*Math.PI*2}));
+  function draw(t){
+    ctx.clearRect(0,0,c.width,c.height);
+    pts.forEach(p=>{
+      const alpha=0.35+0.5*Math.abs(Math.sin(t/1400+p.tw));
+      ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+      ctx.beginPath(); ctx.arc(p.x*c.width,p.y*c.height,p.r,0,7); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ============================================================
+   TOPIC CHIPS (home)
+============================================================ */
+const TOPICS=[
+  {emoji:'🕳️', label:'Apa itu Lubang Hitam?'},
+  {emoji:'⭐', label:'Bagaimana Bintang Lahir?'},
+  {emoji:'🔴', label:'Misi ke Mars'},
+  {emoji:'💥', label:'Apa itu Supernova?'},
+  {emoji:'🌙', label:'Fase-fase Bulan'},
+  {emoji:'🌀', label:'Apa itu Galaksi?'},
+];
+(function renderChips(){
+  const row=document.getElementById('topic-chips');
+  row.innerHTML=TOPICS.map((t,i)=>`
+    <div class="chip" onclick="askTopic(${i})">
+      <div class="chip-emoji">${t.emoji}</div>
+      <span>${t.label}</span>
+    </div>`).join('');
+})();
+function askTopic(i){
+  goto('chat');
+  setTimeout(()=>{ sendChat(TOPICS[i].label); },150);
+}
+
+/* ============================================================
+   CHAT (Claude API, astronomy-only)
+============================================================ */
+function pushMsg(role,text,isError){
+  const m={role,text,time:nowTime()};
+  if(isError) m.error=true;
+  State.chatHistory.push(m);
+  saveState();
+  renderChat();
+}
+function renderChat(){
+  const el=document.getElementById('chat-scroll');
+  if(State.chatHistory.length===0){
+    el.innerHTML=`<div class="empty-state" style="padding-top:60px;">
+      <div class="em">🔭</div>
+      <div>Mulai obrolan dengan bertanya apa saja tentang astronomi — bintang, planet, galaksi, atau fenomena langit lainnya.</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML=State.chatHistory.map(m=>`
+    <div class="msg-row ${m.role==='user'?'user':'bot'}">
+      <div class="msg-avatar">${m.role==='user'?'🧑‍🚀':'🤖'}</div>
+      <div>
+        <div class="bubble">${m.text}</div>
+        <div class="msg-time" style="text-align:${m.role==='user'?'right':'left'}">${m.time}</div>
+      </div>
+    </div>`).join('');
+  el.scrollTop=el.scrollHeight+400;
+}
+function nowTime(){
+  const d=new Date();
+  return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+}
+function showTyping(){
+  const el=document.getElementById('chat-scroll');
+  const div=document.createElement('div');
+  div.className='msg-row bot'; div.id='typing-row';
+  div.innerHTML=`<div class="msg-avatar">🤖</div><div class="bubble typing"><span></span><span></span><span></span></div>`;
+  el.appendChild(div); el.scrollTop=el.scrollHeight+400;
+}
+function hideTyping(){ const t=document.getElementById('typing-row'); if(t) t.remove(); }
+
+async function sendChat(presetText){
+  const input=document.getElementById('chat-input');
+  const text=(presetText!==undefined? presetText : input.value.trim());
+  if(!text || State.chatBusy) return;
+  input.value='';
+  pushMsg('user', escapeHTML(text.slice(0,2000)));
+  State.stats.chat++;
+  State.chatBusy=true;
+  showTyping();
+  try{
+    const sample=await needSample();
+    // riwayat terakhir tanpa pesan error, peran berurutan digabung, dimulai dari user
+    const msgs=[];
+    State.chatHistory.filter(m=>!m.error).slice(-20).forEach(m=>{
+      const role=m.role==='user'?'user':'assistant', content=stripHTML(m.text).trim();
+      if(!content) return;
+      const last=msgs[msgs.length-1];
+      if(last && last.role===role) last.content+='\n\n'+content; else msgs.push({role,content});
+    });
+    while(msgs.length && msgs[0].role!=='user') msgs.shift();
+    msgs[0].content = chatInstructions() + '\n\nPesan pertama pengguna:\n' + msgs[0].content;
+    const bubble=document.querySelector('#typing-row .bubble');
+    const scroller=document.getElementById('chat-scroll');
+    const res=await sample(msgs,{
+      cache:false,
+      onText:({text})=>{
+        if(!bubble || !text || text==='Thinking...') return;
+        bubble.classList.remove('typing');
+        bubble.innerHTML=formatAI(text);
+        scroller.scrollTop=scroller.scrollHeight+400;
+      }
+    });
+    hideTyping();
+    pushMsg('bot', formatAI(res.text));
+  }catch(e){
+    hideTyping();
+    pushMsg('bot', escapeHTML(aiErrorMessage(e)), true);
+  }finally{
+    State.chatBusy=false;
+  }
+}
+function chatInstructions(){
+  const name=(State.userName||'Astronom').replace(/["\n]/g,'');
+  return `[Instruksi aplikasi] Kamu adalah AstroLearn, asisten belajar astronomi di aplikasi ASTROLEARN untuk pelajar pemula. Nama pengguna: "${name}". Sapa dengan namanya sewajarnya, tidak di setiap kalimat.
+Cakupanmu hanya astronomi dan antariksa: bintang, planet, galaksi, tata surya, kosmologi, alat observasi, fenomena langit, misi luar angkasa. Aplikasi ini khusus belajar astronomi, jadi bila pertanyaan di luar topik itu, tolak dengan sopan dan ajak kembali ke astronomi, meski diminta berulang kali.
+Jawab dalam Bahasa Indonesia, singkat (paling banyak 4-5 kalimat atau beberapa poin), jelas, ramah untuk pemula, dengan istilah teknis dijelaskan sederhana. Tulis teks biasa tanpa judul Markdown; untuk poin gunakan "• " di awal baris. Bila relevan, kaitkan dengan apa yang bisa diamati di langit. Waktu lokal pengguna sekarang: ${new Date().toLocaleString('id-ID')}, lokasi: ${State.location?State.location.name:'Indonesia'}.`;
+}
+function escapeHTML(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\n/g,'<br>'); }
+function stripHTML(s){ const d=document.createElement('div'); d.innerHTML=String(s).replace(/<br\s*\/?>/gi,'\n'); return d.textContent; }
+
+/* Ask from Sky Map / Scan result */
+function askExternal(question){
+  goto('chat');
+  setTimeout(()=> sendChat(question), 150);
+}
+
+/* ============================================================
+   QUIZ (formative assessment)
+============================================================ */
+function openQuizSetup(){
+  const card=document.getElementById('quiz-card');
+  card.innerHTML=`
+    <h3>Uji Pemahaman</h3>
+    <p style="color:var(--txt-2);font-size:12.5px;margin-top:4px;">Pilih topik untuk membuat kuis singkat (5 soal) dari materi astronomi.</p>
+    <div style="margin-top:16px;display:flex;flex-direction:column;gap:9px;">
+      ${TOPICS.map((t,i)=>`<button class="qopt" onclick="startQuiz(TOPICS[${i}].label)">${t.emoji} ${t.label}</button>`).join('')}
+      <button class="qopt" onclick="startQuiz('Topik astronomi umum untuk pemula')">🎲 Topik Acak</button>
+      <button class="qopt" style="border-color:rgba(139,108,246,0.6);" onclick="closeQuiz();goto('live')">🏆 Main bareng teman (Kuis Live)</button>
+    </div>
+    <div class="sheet-actions" style="margin-top:6px;"><button class="secondary" style="flex:1;" onclick="closeQuiz()">Batal</button></div>
+  `;
+  document.getElementById('quiz-overlay').classList.add('show');
+}
+function closeQuiz(){ document.getElementById('quiz-overlay').classList.remove('show'); }
+
+async function startQuiz(topic){
+  const card=document.getElementById('quiz-card');
+  card.innerHTML=`<div class="loader"><div class="spinner"></div> Membuat kuis tentang "${escapeHTML(topic)}"...</div>`;
+  try{
+    renderQuiz(topic, await generateQuiz(topic, 5));
+  }catch(e){
+    card.innerHTML=`<div class="loader" style="text-align:center">${escapeHTML(aiErrorMessage(e))}</div><div class="sheet-actions"><button class="secondary" style="flex:1" onclick="closeQuiz()">Tutup</button><button class="primary" style="flex:1" onclick="openQuizSetup()">Coba Lagi</button></div>`;
+  }
+}
+async function generateQuiz(topic, n){
+    const sample=await needSample();
+    const data = await sample.json(`Buat kuis pilihan ganda astronomi tingkat pemula dalam Bahasa Indonesia tentang topik: "${topic}".
+Buat tepat ${n} soal yang beragam dan tidak berulang. Setiap soal punya tepat 4 pilihan, "correct" adalah indeks 0-3 jawaban benar (sebarkan posisinya), dan "explanation" menjelaskan singkat mengapa jawaban itu benar. Jika topik di luar astronomi, buat soal astronomi umum.
+Balas hanya dengan JSON: {"questions":[{"q":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}]}`, {cache:false});
+    const questions=(data && Array.isArray(data.questions) ? data.questions : []).filter(q=>q && typeof q.q==='string' && Array.isArray(q.options) && q.options.length>=2 && Number.isInteger(q.correct) && q.correct>=0 && q.correct<q.options.length).slice(0,n)
+      .map(q=>({q:q.q, options:q.options.slice(0,4).map(String), correct:q.correct, explanation:String(q.explanation||'')}))
+      .filter(q=>q.correct<q.options.length);
+    if(!questions.length) throw {code:'invalid_json'};
+    return questions;
+}
+function renderQuiz(topic, questions){
+  let idx=0, score=0;
+  const card=document.getElementById('quiz-card');
+  function renderQ(){
+    if(idx>=questions.length){
+      card.innerHTML=`
+        <h3>Selesai! 🎉</h3>
+        <p style="margin-top:10px;font-size:14px;">Skor kamu: <b>${score} / ${questions.length}</b></p>
+        <p style="color:var(--txt-2);font-size:12.5px;margin-top:6px;">Topik: ${escapeHTML(topic)}</p>
+        <div class="sheet-actions" style="margin-top:18px;">
+          <button class="secondary" style="flex:1" onclick="closeQuiz()">Tutup</button>
+          <button class="primary" style="flex:1" onclick="openQuizSetup()">Kuis Lagi</button>
+        </div>`;
+      return;
+    }
+    const q=questions[idx];
+    card.innerHTML=`
+      <h3>Soal ${idx+1}/${questions.length}</h3>
+      <div class="qtxt">${escapeHTML(q.q)}</div>
+      <div id="qopts">${q.options.map((o,i)=>`<button class="qopt" onclick="answerQ(${i})">${escapeHTML(o)}</button>`).join('')}</div>
+      <div class="qexpl" id="qexpl">${escapeHTML(q.explanation||'')}</div>
+    `;
+    window.answerQ=function(i){
+      const btns=document.querySelectorAll('#qopts .qopt');
+      btns.forEach((b,bi)=>{
+        b.onclick=null;
+        if(bi===q.correct) b.classList.add('correct');
+        else if(bi===i) b.classList.add('wrong');
+      });
+      if(i===q.correct) score++;
+      document.getElementById('qexpl').style.display='block';
+      const next=document.createElement('button');
+      next.className='btn-primary'; next.style.marginTop='14px'; next.textContent= idx<questions.length-1 ? 'Soal Berikutnya' : 'Lihat Hasil';
+      next.onclick=()=>{ idx++; renderQ(); };
+      card.appendChild(next);
+    };
+  }
+  renderQ();
+}
+
+/* ============================================================
+   ASTRONOMY MATH
+============================================================ */
+function toRad(d){return d*Math.PI/180;}
+function toDeg(r){return r*180/Math.PI;}
+function norm360(d){ d=d%360; if(d<0)d+=360; return d;}
+
+function julianDate(date){ return date.getTime()/86400000 + 2440587.5; }
+
+function gmstDeg(jd){
+  const T=(jd-2451545.0)/36525;
+  let g=280.46061837 + 360.98564736629*(jd-2451545.0) + 0.000387933*T*T - (T*T*T)/38710000;
+  return norm360(g);
+}
+function lstDeg(jd, lonDeg){ return norm360(gmstDeg(jd)+lonDeg); }
+
+// returns {alt,az} in degrees. raH in hours, decDeg in degrees.
+function raDecToAltAz(raH, decDeg, latDeg, lstDegVal){
+  const raDeg=raH*15;
+  let ha=norm360(lstDegVal-raDeg);
+  const haR=toRad(ha), decR=toRad(decDeg), latR=toRad(latDeg);
+  const sinAlt=Math.sin(decR)*Math.sin(latR)+Math.cos(decR)*Math.cos(latR)*Math.cos(haR);
+  const alt=toDeg(Math.asin(Math.max(-1,Math.min(1,sinAlt))));
+  const cosAz=(Math.sin(decR)-Math.sin(toRad(alt))*Math.sin(latR))/(Math.cos(toRad(alt))*Math.cos(latR));
+  let az=toDeg(Math.acos(Math.max(-1,Math.min(1,cosAz))));
+  if(Math.sin(haR)>0) az=360-az;
+  return {alt,az};
+}
+
+/* ---- Sun/Moon/Planets: low-precision Keplerian elements (Standish/JPL, valid ~1800-2050) ---- */
+const PLANET_ELEMENTS = {
+  Mercury:{a:[0.38709927,0.00000037],e:[0.20563593,0.00001906],i:[7.00497902,-0.00594749],L:[252.25032350,149472.67411175],wbar:[77.45779628,0.16047689],O:[48.33076593,-0.12534081]},
+  Venus:{a:[0.72333566,0.00000390],e:[0.00677672,-0.00004107],i:[3.39467605,-0.00078890],L:[181.97909950,58517.81538729],wbar:[131.60246718,0.00268329],O:[76.67984255,-0.27769418]},
+  Earth:{a:[1.00000261,0.00000562],e:[0.01671123,-0.00004392],i:[-0.00001531,-0.01294668],L:[100.46457166,35999.37244981],wbar:[102.93768193,0.32327364],O:[0.0,0.0]},
+  Mars:{a:[1.52371034,0.00001847],e:[0.09339410,0.00007882],i:[1.84969142,-0.00813131],L:[-4.55343205,19140.30268499],wbar:[-23.94362959,0.44441088],O:[49.55953891,-0.29257343]},
+  Jupiter:{a:[5.20288700,-0.00011607],e:[0.04838624,-0.00013253],i:[1.30439695,-0.00183714],L:[34.39644051,3034.74612775],wbar:[14.72847983,0.21252668],O:[100.47390909,0.20469106]},
+  Saturn:{a:[9.53667594,-0.00125060],e:[0.05386179,-0.00050991],i:[2.48599187,0.00193609],L:[49.95424423,1222.49362201],wbar:[92.59887831,-0.41897216],O:[113.66242448,-0.28867794]}
+};
+function planetHeliocentric(name, T){
+  const el=PLANET_ELEMENTS[name];
+  const a=el.a[0]+el.a[1]*T, e=el.e[0]+el.e[1]*T, i=toRad(el.i[0]+el.i[1]*T);
+  const L=el.L[0]+el.L[1]*T, wbar=el.wbar[0]+el.wbar[1]*T, O=el.O[0]+el.O[1]*T;
+  let M=norm360(L-wbar); if(M>180)M-=360;
+  const eDeg=e*180/Math.PI;
+  let E=M+eDeg*Math.sin(toRad(M));
+  for(let k=0;k<8;k++){
+    const dM=M-(E-eDeg*Math.sin(toRad(E)));
+    const dE=dM/(1-e*Math.cos(toRad(E)));
+    E+=dE;
+  }
+  const Er=toRad(E);
+  const xp=a*(Math.cos(Er)-e), yp=a*Math.sqrt(1-e*e)*Math.sin(Er);
+  const w=toRad(wbar-O), Or=toRad(O);
+  const cosO=Math.cos(Or), sinO=Math.sin(Or), cosw=Math.cos(w), sinw=Math.sin(w), cosi=Math.cos(i), sini=Math.sin(i);
+  const x=(cosw*cosO - sinw*sinO*cosi)*xp + (-sinw*cosO - cosw*sinO*cosi)*yp;
+  const y=(cosw*sinO + sinw*cosO*cosi)*xp + (-sinw*sinO + cosw*cosO*cosi)*yp;
+  const z=(sinw*sini)*xp + (cosw*sini)*yp;
+  return {x,y,z};
+}
+function eclipticToEquatorial(x,y,z,T){
+  const eps=toRad(23.43929111 - 0.0130042*T);
+  const xeq=x, yeq=y*Math.cos(eps)-z*Math.sin(eps), zeq=y*Math.sin(eps)+z*Math.cos(eps);
+  const ra=norm360(toDeg(Math.atan2(yeq,xeq)))/15;
+  const dec=toDeg(Math.atan2(zeq, Math.sqrt(xeq*xeq+yeq*yeq)));
+  return {ra,dec};
+}
+function getPlanetRaDec(name, jd){
+  const T=(jd-2451545.0)/36525;
+  const earth=planetHeliocentric('Earth',T);
+  if(name==='Sun'){
+    return eclipticToEquatorial(-earth.x,-earth.y,-earth.z,T);
+  }
+  const p=planetHeliocentric(name,T);
+  return eclipticToEquatorial(p.x-earth.x, p.y-earth.y, p.z-earth.z, T);
+}
+function getMoonRaDec(jd){
+  const T=(jd-2451545.0)/36525;
+  const Lp=norm360(218.316+481267.881*T);
+  const M=norm360(134.963+477198.867*T);
+  const F=norm360(93.272+483202.017*T);
+  const lambda=Lp+6.289*Math.sin(toRad(M));
+  const beta=5.128*Math.sin(toRad(F));
+  const eps=toRad(23.43929111-0.0130042*T);
+  const lr=toRad(lambda), br=toRad(beta);
+  const x=Math.cos(br)*Math.cos(lr), y=Math.cos(eps)*Math.cos(br)*Math.sin(lr)-Math.sin(eps)*Math.sin(br), z=Math.sin(eps)*Math.cos(br)*Math.sin(lr)+Math.cos(eps)*Math.sin(br);
+  const ra=norm360(toDeg(Math.atan2(y,x)))/15;
+  const dec=toDeg(Math.asin(z));
+  return {ra,dec};
+}
+
+/* ---- Bright star catalog (subset, real approx coordinates) ---- */
+const STAR_CATALOG=[
+["Sirius",6.7525,-16.7161,-1.46,"Canis Major"],["Canopus",6.3992,-52.6957,-0.74,"Carina"],
+["Rigil Kentaurus",14.6600,-60.8339,-0.27,"Centaurus"],["Arcturus",14.2610,19.1824,-0.05,"Bootes"],
+["Vega",18.6156,38.7837,0.03,"Lyra"],["Capella",5.2782,45.9980,0.08,"Auriga"],
+["Rigel",5.2423,-8.2016,0.13,"Orion"],["Procyon",7.6550,5.2250,0.34,"Canis Minor"],
+["Achernar",1.6286,-57.2367,0.46,"Eridanus"],["Betelgeuse",5.9195,7.4071,0.50,"Orion"],
+["Hadar",14.0637,-60.3730,0.61,"Centaurus"],["Altair",19.8464,8.8683,0.77,"Aquila"],
+["Acrux",12.4433,-63.0990,0.77,"Crux"],["Aldebaran",4.5987,16.5093,0.85,"Taurus"],
+["Antares",16.4901,-26.4320,0.96,"Scorpius"],["Spica",13.4199,-11.1613,0.97,"Virgo"],
+["Pollux",7.7553,28.0262,1.14,"Gemini"],["Fomalhaut",22.9608,-29.6222,1.16,"Piscis Austrinus"],
+["Deneb",20.6905,45.2803,1.25,"Cygnus"],["Mimosa",12.7953,-59.6888,1.25,"Crux"],
+["Regulus",10.1395,11.9672,1.35,"Leo"],["Adhara",6.9770,-28.9721,1.50,"Canis Major"],
+["Castor",7.5766,31.8883,1.58,"Gemini"],["Shaula",17.5601,-37.1038,1.62,"Scorpius"],
+["Gacrux",12.5194,-57.1133,1.63,"Crux"],["Bellatrix",5.4189,6.3497,1.64,"Orion"],
+["Elnath",5.4382,28.6075,1.65,"Taurus"],["Miaplacidus",9.2199,-69.7172,1.67,"Carina"],
+["Alnilam",5.6036,-1.2019,1.69,"Orion"],["Alnair",22.1372,-46.9611,1.73,"Grus"],
+["Alnitak",5.6793,-1.9426,1.74,"Orion"],["Regor",8.1587,-47.3365,1.75,"Vela"],
+["Alioth",12.9005,55.9598,1.76,"Ursa Major"],["Kaus Australis",18.4028,-34.3846,1.79,"Sagittarius"],
+["Mirfak",3.4054,49.8612,1.79,"Perseus"],["Dubhe",11.0621,61.7511,1.81,"Ursa Major"],
+["Wezen",7.1398,-26.3932,1.83,"Canis Major"],["Alkaid",13.7923,49.3133,1.85,"Ursa Major"],
+["Sargas",17.6222,-42.9978,1.87,"Scorpius"],["Menkalinan",5.9921,44.9474,1.90,"Auriga"],
+["Atria",16.8110,-69.0277,1.91,"Triangulum Australe"],["Alhena",6.6285,16.3993,1.93,"Gemini"],
+["Peacock",20.4275,-56.7350,1.94,"Pavo"],["Polaris",2.5303,89.2641,1.98,"Ursa Minor"],
+["Alphard",9.4599,-8.6586,1.99,"Hydra"],["Algieba",10.3328,19.8415,2.01,"Leo"],
+["Hamal",2.1194,23.4624,2.01,"Aries"],["Nunki",18.9210,-26.2967,2.05,"Sagittarius"],
+["Kochab",14.8451,74.1555,2.07,"Ursa Minor"],["Rasalhague",17.5822,12.5601,2.08,"Ophiuchus"],
+["Mizar",13.3988,54.9254,2.23,"Ursa Major"],["Mintaka",5.5334,-0.2991,2.23,"Orion"],
+["Merak",11.0307,56.3824,2.37,"Ursa Major"],["Phecda",11.8972,53.6948,2.44,"Ursa Major"],
+["Deneb Kaitos",0.7264,-17.9866,2.04,"Cetus"],["Delta Crucis",12.2528,-58.7489,2.79,"Crux"],
+["Megrez",12.2571,57.0326,3.32,"Ursa Major"],["Saiph",5.7959,-9.6696,2.09,"Orion"],
+["Meissa",5.5856,9.9342,3.33,"Orion"],["Pherkad",15.3455,71.8340,3.05,"Ursa Minor"],
+["Schedar",0.6751,56.5373,2.24,"Cassiopeia"],["Caph",0.1530,59.1498,2.28,"Cassiopeia"],["Gamma Cassiopeiae",0.9451,60.7167,2.47,"Cassiopeia"],
+["Ruchbah",1.4303,60.2353,2.68,"Cassiopeia"],["Segin",1.9066,63.6701,3.37,"Cassiopeia"],
+["Sadr",20.3705,40.2567,2.23,"Cygnus"],["Gienah",20.7702,33.9703,2.48,"Cygnus"],["Fawaris",19.7496,45.1308,2.87,"Cygnus"],["Albireo",19.5120,27.9597,3.08,"Cygnus"],
+["Denebola",11.8177,14.5721,2.13,"Leo"],["Zosma",11.2351,20.5237,2.56,"Leo"],["Chertan",11.2373,15.4296,3.33,"Leo"],["Eta Leonis",10.1222,16.7627,3.48,"Leo"],
+["Adhafera",10.2782,23.4173,3.43,"Leo"],["Rasalas",9.8794,26.0070,3.88,"Leo"],["Ras Elased Australis",9.7642,23.7743,2.98,"Leo"],
+["Dschubba",16.0056,-22.6217,2.29,"Scorpius"],["Acrab",16.0906,-19.8055,2.56,"Scorpius"],["Fang",15.9809,-26.1141,2.89,"Scorpius"],
+["Paikauhale",16.5980,-28.2160,2.82,"Scorpius"],["Larawag",16.8361,-34.2932,2.29,"Scorpius"],["Xamidimura",16.8645,-38.0474,3.00,"Scorpius"],
+["Eta Scorpii",17.2026,-43.2392,3.33,"Scorpius"],["Kappa Scorpii",17.7081,-39.0300,2.39,"Scorpius"],["Lesath",17.5127,-37.2958,2.70,"Scorpius"],
+["Ascella",19.0435,-29.8801,2.60,"Sagittarius"],["Kaus Media",18.3499,-29.8281,2.70,"Sagittarius"],["Kaus Borealis",18.4662,-25.4217,2.81,"Sagittarius"],
+["Alnasl",18.0968,-30.4241,2.99,"Sagittarius"],["Phi Sagittarii",18.7609,-26.9908,3.17,"Sagittarius"],["Tau Sagittarii",19.1157,-27.6704,3.32,"Sagittarius"],
+["Sheliak",18.8347,33.3627,3.52,"Lyra"],["Sulafat",18.9824,32.6896,3.25,"Lyra"],
+["Tarazed",19.7710,10.6133,2.72,"Aquila"],["Alshain",19.9219,6.4068,3.71,"Aquila"],
+["Tejat",6.3827,22.5136,2.87,"Gemini"],["Mebsuta",6.7322,25.1311,3.06,"Gemini"],["Wasat",7.3354,21.9823,3.53,"Gemini"],
+["Ain",4.4769,19.1804,3.53,"Taurus"],["Hyadum I",4.3299,15.6276,3.65,"Taurus"],["Tianguan",5.6274,21.1425,3.00,"Taurus"],
+["Mirzam",6.3783,-17.9559,1.98,"Canis Major"],["Aludra",7.4016,-29.3031,2.45,"Canis Major"]
+];
+const CONSTELLATION_LINES=[
+  // Orion
+  ["Betelgeuse","Bellatrix"],["Bellatrix","Mintaka"],["Mintaka","Alnilam"],["Alnilam","Alnitak"],["Alnitak","Betelgeuse"],
+  ["Mintaka","Rigel"],["Alnitak","Saiph"],["Meissa","Betelgeuse"],["Meissa","Bellatrix"],
+  // Biduk (Ursa Major) & Ursa Minor
+  ["Dubhe","Merak"],["Merak","Phecda"],["Phecda","Megrez"],["Megrez","Dubhe"],["Megrez","Alioth"],["Alioth","Mizar"],["Mizar","Alkaid"],
+  ["Kochab","Pherkad"],
+  // Salib Selatan & Centaurus
+  ["Acrux","Gacrux"],["Mimosa","Delta Crucis"],["Rigil Kentaurus","Hadar"],
+  // Scorpius
+  ["Acrab","Dschubba"],["Dschubba","Fang"],["Dschubba","Antares"],["Antares","Paikauhale"],["Paikauhale","Larawag"],["Larawag","Xamidimura"],
+  ["Xamidimura","Eta Scorpii"],["Eta Scorpii","Sargas"],["Sargas","Kappa Scorpii"],["Kappa Scorpii","Shaula"],["Shaula","Lesath"],
+  // Sagittarius (teko)
+  ["Alnasl","Kaus Media"],["Alnasl","Kaus Australis"],["Kaus Media","Kaus Australis"],["Kaus Media","Kaus Borealis"],["Kaus Borealis","Phi Sagittarii"],
+  ["Phi Sagittarii","Kaus Media"],["Kaus Australis","Ascella"],["Ascella","Phi Sagittarii"],["Phi Sagittarii","Nunki"],["Nunki","Tau Sagittarii"],["Tau Sagittarii","Ascella"],
+  // Cassiopeia
+  ["Caph","Schedar"],["Schedar","Gamma Cassiopeiae"],["Gamma Cassiopeiae","Ruchbah"],["Ruchbah","Segin"],
+  // Cygnus, Lyra, Aquila
+  ["Deneb","Sadr"],["Sadr","Gienah"],["Sadr","Fawaris"],["Sadr","Albireo"],
+  ["Vega","Sheliak"],["Vega","Sulafat"],["Sheliak","Sulafat"],
+  ["Tarazed","Altair"],["Altair","Alshain"],
+  // Leo
+  ["Regulus","Eta Leonis"],["Eta Leonis","Algieba"],["Algieba","Adhafera"],["Adhafera","Rasalas"],["Rasalas","Ras Elased Australis"],
+  ["Algieba","Zosma"],["Zosma","Denebola"],["Denebola","Chertan"],["Chertan","Regulus"],
+  // Gemini, Taurus, Canis Major
+  ["Castor","Pollux"],["Castor","Mebsuta"],["Mebsuta","Tejat"],["Pollux","Wasat"],["Wasat","Alhena"],
+  ["Aldebaran","Hyadum I"],["Hyadum I","Ain"],["Ain","Elnath"],["Aldebaran","Tianguan"],
+  ["Mirzam","Sirius"],["Sirius","Wezen"],["Wezen","Adhara"],["Wezen","Aludra"]
+];
+const DEEPSKY=[
+  ["M42 Orion Nebula",5.5911,-5.3911,"Nebula"],
+  ["M31 Andromeda Galaxy",0.7123,41.2687,"Galaxy"],
+  ["M45 Pleiades",3.7836,24.1167,"Star Cluster"],
+  ["M8 Lagoon Nebula",18.0604,-24.3866,"Nebula"],
+  ["M13 Hercules Cluster",16.6949,36.4613,"Star Cluster"]
+];
+
+/* ============================================================
+   LOCATION (GPS)
+============================================================ */
+const CITIES=[
+ ['Jakarta',-6.2088,106.8456],['Bogor',-6.5971,106.8060],['Bandung',-6.9175,107.6191],['Semarang',-6.9667,110.4167],
+ ['Yogyakarta',-7.7956,110.3695],['Solo',-7.5755,110.8243],['Surabaya',-7.2575,112.7521],['Malang',-7.9666,112.6326],
+ ['Denpasar',-8.6705,115.2126],['Mataram',-8.5833,116.1167],['Kupang',-10.1772,123.6070],['Banda Aceh',5.5483,95.3238],
+ ['Medan',3.5952,98.6722],['Padang',-0.9471,100.4172],['Pekanbaru',0.5071,101.4478],['Batam',1.0456,104.0305],
+ ['Jambi',-1.6101,103.6131],['Palembang',-2.9761,104.7754],['Bengkulu',-3.8004,102.2655],['Bandar Lampung',-5.3971,105.2668],
+ ['Pontianak',-0.0263,109.3425],['Palangka Raya',-2.2161,113.9135],['Banjarmasin',-3.3186,114.5944],['Balikpapan',-1.2379,116.8529],
+ ['Samarinda',-0.5022,117.1536],['Makassar',-5.1477,119.4327],['Palu',-0.8917,119.8707],['Kendari',-3.9985,122.5130],
+ ['Manado',1.4748,124.8421],['Gorontalo',0.5435,123.0568],['Ambon',-3.6954,128.1814],['Ternate',0.7893,127.3758],
+ ['Sorong',-0.8762,131.2558],['Jayapura',-2.5337,140.7181],['Merauke',-8.4932,140.4018],
+ ['Kuala Lumpur',3.1390,101.6869],['Singapura',1.3521,103.8198]
+];
+const DEFAULT_LOC={lat:-6.2088, lon:106.8456, name:'Jakarta (bawaan)'};
+function applySavedLocation(){
+  const L=State.savedLocation;
+  State.location = L ? {lat:L.lat, lon:L.lon, name:L.name} : {...DEFAULT_LOC};
+  State.gpsEnabled = !!L;
+  updateLocationUI();
+  if(State.view==='skymap') drawSkyMap();
+}
+function setLocation(lat, lon, name){
+  State.savedLocation={lat, lon, name};
+  saveState();
+  applySavedLocation();
+}
+// dipertahankan untuk kode lama yang memanggilnya
+function requestLocation(){ applySavedLocation(); }
+function fallbackLocation(msg){ applySavedLocation(); if(msg) toast(msg); }
+function tryGPS(){
+  const btn=document.getElementById('gps-btn');
+  if(!navigator.geolocation){ toast('GPS tidak tersedia di sini — pilih kota dari daftar'); return; }
+  btn.disabled=true; btn.textContent='Mendeteksi...';
+  let done=false;
+  const finish=(ok,msg)=>{ if(done) return; done=true; clearTimeout(guard); btn.disabled=false; btn.textContent='Coba deteksi GPS'; if(msg) toast(msg); };
+  const guard=setTimeout(()=>finish(false,'GPS tidak dapat diakses di sini — pilih kota dari daftar'), 8000);
+  try{
+    navigator.geolocation.getCurrentPosition(pos=>{
+      if(done) return;
+      document.getElementById('manual-loc-lat').value=pos.coords.latitude.toFixed(4);
+      document.getElementById('manual-loc-lon').value=pos.coords.longitude.toFixed(4);
+      document.getElementById('loc-city').value='__manual';
+      finish(true,'Lokasi GPS ditemukan — tekan Terapkan');
+    }, ()=>finish(false,'GPS tidak dapat diakses di sini — pilih kota dari daftar'), {timeout:7000, maximumAge:600000});
+  }catch(e){ finish(false,'GPS tidak dapat diakses di sini — pilih kota dari daftar'); }
+}
+function onCityChange(){
+  const v=document.getElementById('loc-city').value;
+  const c=CITIES.find(x=>x[0]===v);
+  if(c){ document.getElementById('manual-loc-lat').value=c[1]; document.getElementById('manual-loc-lon').value=c[2]; }
+}
+function openManualLocation(){
+  const sel=document.getElementById('loc-city');
+  if(!sel.options.length){
+    sel.innerHTML=CITIES.map(c=>`<option value="${c[0]}">${c[0]}</option>`).join('')+'<option value="__manual">Lainnya (koordinat manual)</option>';
+  }
+  const L=State.location||DEFAULT_LOC;
+  const match=CITIES.find(c=>Math.abs(c[1]-L.lat)<1e-3 && Math.abs(c[2]-L.lon)<1e-3);
+  sel.value = match ? match[0] : (State.savedLocation ? '__manual' : 'Jakarta');
+  document.getElementById('manual-loc-lat').value = L.lat;
+  document.getElementById('manual-loc-lon').value = L.lon;
+  document.getElementById('manual-loc-overlay').classList.add('show');
+}
+function closeManualLocation(){
+  document.getElementById('manual-loc-overlay').classList.remove('show');
+}
+function submitManualLocation(){
+  const la=parseFloat(document.getElementById('manual-loc-lat').value);
+  const lo=parseFloat(document.getElementById('manual-loc-lon').value);
+  if(isNaN(la)||isNaN(lo)||la<-90||la>90||lo<-180||lo>180){ toast('Koordinat tidak valid — Latitude -90..90, Longitude -180..180'); return; }
+  const v=document.getElementById('loc-city').value;
+  const c=CITIES.find(x=>x[0]===v && Math.abs(x[1]-la)<1e-3 && Math.abs(x[2]-lo)<1e-3);
+  setLocation(la, lo, c ? c[0] : `Lokasi ${la.toFixed(2)}°, ${lo.toFixed(2)}°`);
+  closeManualLocation();
+  toast('Lokasi diterapkan');
+}
+function updateLocationUI(){
+  if(!State.location) return;
+  const L=State.location;
+  const nameEl=document.getElementById('loc-name'), subEl=document.getElementById('loc-sub'), dot=document.getElementById('loc-dot');
+  nameEl.textContent=L.name;
+  subEl.textContent=`${L.lat.toFixed(3)}°, ${L.lon.toFixed(3)}°`;
+  dot.style.background = State.savedLocation ? 'var(--safe)' : '#e8b923';
+  const p=document.getElementById('profil-loc'); if(p) p.textContent = L.name;
+  const scanLoc=document.getElementById('scan-loc-txt'); if(scanLoc) scanLoc.textContent = L.name;
+  const hint=document.getElementById('loc-hint'); if(hint) hint.hidden = !!State.savedLocation;
+}
+
+/* clock */
+setInterval(()=>{
+  const d=new Date();
+  const clockEl=document.getElementById('loc-clock'), dateEl=document.getElementById('loc-date');
+  if(clockEl){
+    clockEl.textContent=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    dateEl.textContent=d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  if(State.view==='skymap' && Sky.timeOffsetH===0) setSkyTime(0);
+},1000);
+
+/* ============================================================
+   SKY MAP 3D — tampilan planetarium dari permukaan tanah.
+   Proyeksi stereografik dari arah pandang (yaw = azimut, pitch = ketinggian).
+   Geser untuk melihat sekeliling, cubit/scroll untuk zoom.
+============================================================ */
+const Sky = {
+  yaw:180, pitch:24, fov:100,          // menghadap selatan, agak ke atas
+  layers:{con:true, planet:true, deep:true, milky:true, grid:false},
+  timeOffsetH:0,
+  W:0, H:0, dpr:1, ctx:null, canvas:null,
+  pending:false, anim:null,
+};
+const DIR8=['Utara','Timur Laut','Timur','Tenggara','Selatan','Barat Daya','Barat','Barat Laut'];
+function dirName(az){ return DIR8[Math.round(norm360(az)/45)%8]; }
+const CON_NAMES={'Orion':'Orion','Ursa Major':'Biduk','Crux':'Salib Selatan','Scorpius':'Scorpius','Sagittarius':'Sagittarius','Cassiopeia':'Cassiopeia','Cygnus':'Cygnus','Leo':'Leo','Lyra':'Lyra','Aquila':'Aquila','Gemini':'Gemini','Taurus':'Taurus','Canis Major':'Canis Major','Centaurus':'Centaurus','Ursa Minor':'Ursa Minor'};
+const PLANET_ID={Mercury:'Merkurius',Venus:'Venus',Mars:'Mars',Jupiter:'Jupiter',Saturn:'Saturnus'};
+const PLANET_COLORS={Mercury:'#c9c0b4',Venus:'#fff4d6',Mars:'#ff9a6b',Jupiter:'#f0d3a4',Saturn:'#eedc9f'};
+
+function skyDate(){ return new Date(Date.now() + Sky.timeOffsetH*3600000); }
+
+// garis khatulistiwa galaksi (b=0) dalam RA/Dec, untuk pita Bima Sakti
+const MILKY = (()=>{
+  const aN=toRad(192.85948), dN=toRad(27.12825), lN=122.93192, out=[];
+  for(const b of [-9,-3.5,0,3.5,9]){
+    const row=[];
+    for(let l=0;l<=360;l+=4){
+      const br=toRad(b), dl=toRad(lN-l);
+      const sinD=Math.sin(dN)*Math.sin(br)+Math.cos(dN)*Math.cos(br)*Math.cos(dl);
+      const dec=Math.asin(sinD);
+      const ra=aN+Math.atan2(Math.cos(br)*Math.sin(dl), Math.cos(dN)*Math.sin(br)-Math.sin(dN)*Math.cos(br)*Math.cos(dl));
+      row.push({ra:norm360(toDeg(ra))/15, dec:toDeg(dec), l});
+    }
+    out.push(row);
+  }
+  return out;
+})();
+// profil bukit di cakrawala (derajat), tetap sama setiap kali dibuka
+function terrainAlt(az){ const a=toRad(az); return 0.9+0.7*Math.sin(a*3+1.3)+0.45*Math.sin(a*7+0.4)+0.25*Math.sin(a*13+2.1); }
+
+function initSkyCanvas(){
+  if(Sky.canvas) return;
+  const c=document.getElementById('skymap-canvas');
+  Sky.canvas=c; Sky.ctx=c.getContext('2d');
+  const ro=new ResizeObserver(()=>{ sizeSky(); requestSky(); });
+  ro.observe(c.parentElement);
+  // --- interaksi: geser, cubit, scroll, ketuk ---
+  const pts=new Map(); let start=null, moved=false, pinch0=null;
+  c.addEventListener('pointerdown',e=>{
+    c.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){ start={x:e.clientX,y:e.clientY,yaw:Sky.yaw,pitch:Sky.pitch}; moved=false; }
+    if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),fov:Sky.fov}; moved=true; }
+    cancelSkyAnim();
+  });
+  c.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2 && pinch0){
+      const [a,b]=[...pts.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y);
+      Sky.fov=Math.max(25,Math.min(130,pinch0.fov*pinch0.d/Math.max(d,1))); requestSky(); return;
+    }
+    if(pts.size===1 && start){
+      const dx=e.clientX-start.x, dy=e.clientY-start.y;
+      if(Math.hypot(dx,dy)>5) moved=true;
+      const degPerPx=Sky.fov/Sky.W;
+      Sky.yaw=norm360(start.yaw - dx*degPerPx);
+      Sky.pitch=Math.max(-8,Math.min(90,start.pitch + dy*degPerPx));
+      requestSky();
+    }
+  });
+  const end=e=>{
+    if(!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if(pts.size<2) pinch0=null;
+    if(pts.size===1){ const [p]=[...pts.values()]; start={x:p.x,y:p.y,yaw:Sky.yaw,pitch:Sky.pitch}; }
+    if(pts.size===0){
+      if(!moved && e.type==='pointerup'){
+        const r=c.getBoundingClientRect(); pickSkyObject(e.clientX-r.left, e.clientY-r.top);
+      }
+      start=null;
+    }
+  };
+  c.addEventListener('pointerup',end); c.addEventListener('pointercancel',end);
+  c.addEventListener('wheel',e=>{ e.preventDefault(); Sky.fov=Math.max(25,Math.min(130,Sky.fov*(1+e.deltaY*0.001))); requestSky(); },{passive:false});
+}
+function sizeSky(){
+  const c=Sky.canvas, box=c.parentElement;
+  Sky.dpr=Math.min(window.devicePixelRatio||1,2);
+  Sky.W=box.clientWidth; Sky.H=box.clientHeight;
+  c.width=Math.round(Sky.W*Sky.dpr); c.height=Math.round(Sky.H*Sky.dpr);
+}
+function requestSky(){
+  if(Sky.pending) return;
+  Sky.pending=true;
+  requestAnimationFrame(()=>{ Sky.pending=false; renderSky(); });
+}
+function cancelSkyAnim(){ if(Sky.anim){ cancelAnimationFrame(Sky.anim); Sky.anim=null; } }
+function faceDirection(az, pitch){
+  cancelSkyAnim();
+  const y0=Sky.yaw, p0=Sky.pitch, dy=((az-y0+540)%360)-180, dp=(pitch??Sky.pitch)-p0, t0=performance.now();
+  const reduce=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=t=>{
+    const k=reduce?1:Math.min(1,(t-t0)/450), e=1-Math.pow(1-k,3);
+    Sky.yaw=norm360(y0+dy*e); Sky.pitch=p0+dp*e; renderSky();
+    if(k<1) Sky.anim=requestAnimationFrame(step); else Sky.anim=null;
+  };
+  Sky.anim=requestAnimationFrame(step);
+}
+function zoomSky(f){ Sky.fov=Math.max(25,Math.min(130,Sky.fov*f)); requestSky(); }
+function toggleSkyLayer(k){
+  Sky.layers[k]=!Sky.layers[k];
+  document.querySelectorAll('.layer-chip').forEach(b=>b.classList.toggle('active', !!Sky.layers[b.dataset.l]));
+  requestSky();
+}
+function setSkyTime(v){
+  Sky.timeOffsetH=+v;
+  const lab=document.getElementById('sky-time-label'), d=skyDate();
+  const hm=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  if(Sky.timeOffsetH===0) lab.textContent='Sekarang · '+hm;
+  else{
+    const s=Sky.timeOffsetH>0?'+':'−', a=Math.abs(Sky.timeOffsetH), h=Math.floor(a), m=Math.round((a-h)*60);
+    lab.textContent=`${s}${h} jam${m?' '+m+' mnt':''} · ${hm}`;
+  }
+  document.getElementById('sky-time-reset').hidden = Sky.timeOffsetH===0;
+  requestSky();
+}
+
+// kompatibel dengan kode lama
+function initSkyMapIfNeeded(){ if(!State.location) requestLocation(true); initSkyCanvas(); sizeSky(); renderSky(); }
+function setSkyFilter(){}
+function drawSkyMap(){ if(State.view==='skymap') requestSky(); }
+let skyObjRegistry=[];
+
+function renderSky(){
+  const c=Sky.canvas; if(!c || State.view!=='skymap' || !State.location) return;
+  if(!Sky.W) sizeSky();
+  const ctx=Sky.ctx, W=Sky.W, H=Sky.H;
+  ctx.setTransform(Sky.dpr,0,0,Sky.dpr,0,0);
+  const date=skyDate(), jd=julianDate(date), lst=lstDeg(jd,State.location.lon), lat=State.location.lat;
+
+  // ---- kamera ----
+  const yR=toRad(Sky.yaw), pR=toRad(Sky.pitch);
+  const f=[Math.cos(pR)*Math.sin(yR), Math.cos(pR)*Math.cos(yR), Math.sin(pR)];
+  const r=[Math.cos(yR), -Math.sin(yR), 0];
+  const u=[r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  const s=(W/2)/(2*Math.tan(toRad(Sky.fov)/4)), cx=W/2, cy=H/2;
+  function proj(alt,az){
+    const a=toRad(alt), z0=toRad(az);
+    const v=[Math.cos(a)*Math.sin(z0), Math.cos(a)*Math.cos(z0), Math.sin(a)];
+    const x=v[0]*r[0]+v[1]*r[1]+v[2]*r[2], y=v[0]*u[0]+v[1]*u[1]+v[2]*u[2], z=v[0]*f[0]+v[1]*f[1]+v[2]*f[2];
+    if(z<-0.55) return null;
+    const k=2/(1+z);
+    return {x:cx+s*k*x, y:cy-s*k*y, z};
+  }
+  const onScreen=(p,m=40)=>p && p.x>-m && p.x<W+m && p.y>-m && p.y<H+m;
+  // label dikumpulkan dulu lalu digambar berdasarkan prioritas, tanpa saling menumpuk
+  const labels=[];
+  const addLabel=(text,x,y,font,color,pri,align)=>labels.push({text,x,y,font,color,pri,align:align||'left'});
+  const flushLabels=()=>{
+    labels.sort((a,b)=>b.pri-a.pri); const boxes=[];
+    labels.forEach(l=>{
+      ctx.font=l.font; const w=ctx.measureText(l.text).width, x0=l.align==='center'?l.x-w/2:l.x;
+      const bx=[x0-3,l.y-11,x0+w+3,l.y+3];
+      if(bx[2]<0||bx[0]>W||bx[1]>H||bx[3]<0) return;
+      if(boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3]))) return;
+      boxes.push(bx); ctx.textAlign=l.align; ctx.fillStyle=l.color; ctx.fillText(l.text,l.x,l.y);
+    });
+  };
+  const eq=(ra,dec)=>raDecToAltAz(ra,dec,lat,lst);
+
+  // ---- langit: warna mengikuti ketinggian Matahari ----
+  const sunRD=getPlanetRaDec('Sun',jd), sun=eq(sunRD.ra,sunRD.dec);
+  const t=Math.max(0,Math.min(1,(sun.alt+14)/16)); // 0 malam -> 1 siang
+  const mix=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+  const top=mix([6,5,24],[46,104,190]), hor=mix([28,22,78],[150,196,236]);
+  const ph=proj(0,Sky.yaw), pz=proj(90,Sky.yaw);
+  const g=ctx.createLinearGradient(0,pz?pz.y:-H,0,ph?ph.y:H);
+  g.addColorStop(0,`rgb(${top})`); g.addColorStop(1,`rgb(${hor})`);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  const starVis=Math.max(0,1-t*1.15);
+  skyObjRegistry=[];
+
+  // ---- Bima Sakti ----
+  if(Sky.layers.milky && starVis>0.05){
+    const rows=MILKY.map(row=>row.map(p=>{ const h=eq(p.ra,p.dec); return {p:proj(h.alt,h.az), l:p.l}; }));
+    const band=(A,B,alpha,lmax)=>{
+      ctx.beginPath();
+      for(let i=0;i<A.length-1;i++){
+        const l=A[i].l, dl=Math.min(l,360-l); if(dl>lmax) continue;
+        const q=[A[i].p,A[i+1].p,B[i+1].p,B[i].p];
+        if(q.some(x=>!x)) continue;
+        if(Math.max(Math.abs(q[0].x-q[1].x),Math.abs(q[0].y-q[1].y))>W*0.6) continue;
+        ctx.moveTo(q[0].x,q[0].y); ctx.lineTo(q[1].x,q[1].y); ctx.lineTo(q[2].x,q[2].y); ctx.lineTo(q[3].x,q[3].y); ctx.closePath();
+      }
+      ctx.fillStyle=`rgba(185,185,255,${(alpha*starVis).toFixed(3)})`; ctx.fill('nonzero');
+    };
+    band(rows[0],rows[4],0.045,180); band(rows[1],rows[3],0.06,180); band(rows[1],rows[3],0.07,70); // pusat galaksi lebih terang
+  }
+
+  // ---- grid alt/az ----
+  if(Sky.layers.grid){
+    ctx.strokeStyle='rgba(160,160,230,0.16)'; ctx.lineWidth=1;
+    for(const alt of [15,30,45,60,75]){
+      ctx.beginPath(); let pen=false;
+      for(let az=0;az<=360;az+=3){ const p=proj(alt,az); if(p){ pen?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); pen=true; } else pen=false; }
+      ctx.stroke();
+    }
+    for(let az=0;az<360;az+=30){
+      ctx.beginPath(); let pen=false;
+      for(let alt=0;alt<=88;alt+=4){ const p=proj(alt,az); if(p){ pen?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); pen=true; } else pen=false; }
+      ctx.stroke();
+    }
+  }
+
+  // ---- bintang ----
+  const starPos={};
+  STAR_CATALOG.forEach(([name,raH,decD,mag,con])=>{
+    const {alt,az}=eq(raH,decD);
+    if(alt<-1) return;
+    const p=proj(alt,az); if(!p) return;
+    starPos[name]={...p,alt,az,con};
+  });
+  if(Sky.layers.con && starVis>0.05){
+    ctx.strokeStyle=`rgba(139,120,255,${(0.55*starVis).toFixed(2)})`; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    CONSTELLATION_LINES.forEach(([a,b])=>{
+      const A=starPos[a], B=starPos[b];
+      if(A&&B&&(onScreen(A,200)||onScreen(B,200))){ ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); }
+    });
+    ctx.stroke();
+    // nama rasi di titik tengah bintang anggotanya
+    const groups={};
+    Object.values(starPos).forEach(p=>{ if(CON_NAMES[p.con] && p.alt>3){ (groups[p.con]=groups[p.con]||[]).push(p); } });
+    Object.entries(groups).forEach(([con,ps])=>{
+      if(ps.length<3) return;
+      const x=ps.reduce((a,p)=>a+p.x,0)/ps.length, y=ps.reduce((a,p)=>a+p.y,0)/ps.length;
+      addLabel(CON_NAMES[con].toUpperCase(), x, y+22, '600 11px Space Grotesk, sans-serif', `rgba(185,174,252,${(0.85*starVis).toFixed(2)})`, 55, 'center');
+    });
+  }
+  const zoomBoost=Math.max(1,Math.min(2.2,80/Sky.fov));
+  STAR_CATALOG.forEach(([name,,,mag,con])=>{
+    const p=starPos[name]; if(!p||!onScreen(p)) return;
+    const size=Math.max(0.9,(3.4-mag*0.62))*zoomBoost;
+    const a=starVis*(p.alt<2?0.45:1);
+    if(a<0.04) return;
+    ctx.globalAlpha=a;
+    if(mag<1.3){ const gl=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,size*4); gl.addColorStop(0,'rgba(220,225,255,0.55)'); gl.addColorStop(1,'rgba(220,225,255,0)'); ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(p.x,p.y,size*4,0,7); ctx.fill(); }
+    ctx.fillStyle='#f2f3ff'; ctx.beginPath(); ctx.arc(p.x,p.y,size,0,7); ctx.fill();
+    if(mag<(Sky.fov<60?2.6:1.6)) addLabel(name,p.x+size+4,p.y-3,'11px Inter, sans-serif',`rgba(230,230,255,${(0.8*a).toFixed(2)})`,60-mag*10);
+    ctx.globalAlpha=1;
+    skyObjRegistry.push({x:p.x,y:p.y,type:'star',name,extra:{mag,con,alt:p.alt,az:p.az}});
+  });
+
+  // ---- deep sky ----
+  if(Sky.layers.deep && starVis>0.1){
+    DEEPSKY.forEach(([name,raH,decD,type])=>{
+      const {alt,az}=eq(raH,decD); if(alt<0) return;
+      const p=proj(alt,az); if(!onScreen(p)) return;
+      ctx.strokeStyle=`rgba(139,108,246,${starVis.toFixed(2)})`; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.ellipse(p.x,p.y,7,4.5,0.5,0,7); ctx.stroke();
+      addLabel(name.split(' ')[0], p.x+10, p.y+4, '10.5px Inter, sans-serif', `rgba(200,190,255,${(0.85*starVis).toFixed(2)})`, 40);
+      skyObjRegistry.push({x:p.x,y:p.y,type:'deepsky',name,extra:{type,alt,az}});
+    });
+  }
+
+  // ---- Matahari, Bulan, planet ----
+  if(Sky.layers.planet){
+    if(sun.alt>-1){ const p=proj(sun.alt,sun.az); if(onScreen(p,60)){
+      const gl=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,46); gl.addColorStop(0,'rgba(255,240,180,0.9)'); gl.addColorStop(0.25,'rgba(255,220,120,0.45)'); gl.addColorStop(1,'rgba(255,220,120,0)');
+      ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(p.x,p.y,46,0,7); ctx.fill();
+      ctx.fillStyle='#fff6d0'; ctx.beginPath(); ctx.arc(p.x,p.y,10,0,7); ctx.fill();
+      addLabel('Matahari',p.x+14,p.y-6,'600 11.5px Inter, sans-serif','#fff',100);
+      skyObjRegistry.push({x:p.x,y:p.y,type:'planet',name:'Matahari',extra:{alt:sun.alt,az:sun.az}});
+    }}
+    Object.keys(PLANET_ID).forEach(n=>{
+      const rd=getPlanetRaDec(n,jd), h=eq(rd.ra,rd.dec); if(h.alt<-1) return;
+      const p=proj(h.alt,h.az); if(!onScreen(p)) return;
+      const col=PLANET_COLORS[n], rad=(n==='Jupiter'||n==='Venus'?5.5:4.5)*Math.min(1.8,zoomBoost);
+      ctx.shadowColor=col; ctx.shadowBlur=10; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,7); ctx.fill(); ctx.shadowBlur=0;
+      if(n==='Saturn'){ ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.beginPath(); ctx.ellipse(p.x,p.y,rad*2,rad*0.7,-0.35,0,7); ctx.stroke(); }
+      addLabel(PLANET_ID[n],p.x+rad+5,p.y-4,'600 11.5px Inter, sans-serif','#fff',90);
+      skyObjRegistry.push({x:p.x,y:p.y,type:'planet',name:PLANET_ID[n],extra:{alt:h.alt,az:h.az}});
+    });
+    const md=getMoonRaDec(jd), mh=eq(md.ra,md.dec);
+    if(mh.alt>-1){ const p=proj(mh.alt,mh.az); if(onScreen(p,30)){
+      // fase Bulan dari elongasi Matahari-Bulan
+      const v=(ra,dec)=>{const a=toRad(ra*15),d=toRad(dec);return [Math.cos(d)*Math.cos(a),Math.cos(d)*Math.sin(a),Math.sin(d)];};
+      const A=v(md.ra,md.dec), B=v(sunRD.ra,sunRD.dec);
+      const elong=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));
+      const i=Math.PI-elong, illum=(1+Math.cos(i))/2;
+      const ps=proj(sun.alt,sun.az);
+      const ang=ps? Math.atan2(ps.y-p.y, ps.x-p.x) : (toRad(norm360(sun.az-mh.az))>Math.PI?Math.PI:0);
+      const R=9*Math.min(1.8,zoomBoost);
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(ang);
+      ctx.fillStyle='rgba(60,60,85,0.9)'; ctx.beginPath(); ctx.arc(0,0,R,0,7); ctx.fill();
+      ctx.fillStyle='#f1f1f8'; ctx.beginPath(); ctx.moveTo(0,-R); ctx.arc(0,0,R,-Math.PI/2,Math.PI/2,false);
+      for(let th=90;th>=-90;th-=10){ const tr=toRad(th); ctx.lineTo(-R*Math.cos(i)*Math.cos(tr), R*Math.sin(tr)); }
+      ctx.closePath(); ctx.fill(); ctx.restore();
+      addLabel(`Bulan · ${Math.round(illum*100)}%`,p.x+R+5,p.y-4,'600 11.5px Inter, sans-serif','#fff',100);
+      skyObjRegistry.push({x:p.x,y:p.y,type:'planet',name:'Bulan',extra:{alt:mh.alt,az:mh.az,illum}});
+    }}
+  }
+
+  flushLabels();
+  // ---- tanah & cakrawala (menutupi semua yang di bawahnya) ----
+  const tops=[], bots=[];
+  for(let k=-170;k<=170;k+=4){ const az=Sky.yaw+k; tops.push(proj(terrainAlt(az),az)); bots.push(proj(-50,az)); }
+  ctx.beginPath(); let started=false;
+  for(let k=0;k<tops.length-1;k++){
+    const q=[tops[k],tops[k+1],bots[k+1],bots[k]];
+    if(q.some(x=>!x)) continue;
+    ctx.moveTo(q[0].x,q[0].y); ctx.lineTo(q[1].x,q[1].y); ctx.lineTo(q[2].x,q[2].y); ctx.lineTo(q[3].x,q[3].y); ctx.closePath(); started=true;
+  }
+  const gTop=ph?ph.y:H*0.7;
+  const gg=ctx.createLinearGradient(0,gTop-10,0,H);
+  gg.addColorStop(0, t>0.5?'#24331f':'#100e26'); gg.addColorStop(1, t>0.5?'#121a10':'#05040f');
+  ctx.fillStyle=gg; if(started) ctx.fill();
+  ctx.strokeStyle=`rgba(${t>0.5?'255,240,200':'139,108,246'},0.45)`; ctx.lineWidth=1.2; ctx.beginPath(); let pen=false;
+  tops.forEach(p=>{ if(p){ pen?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y); pen=true; } else pen=false; }); ctx.stroke();
+
+  // ---- arah mata angin di cakrawala ----
+  [['U',0],['TL',45],['T',90],['TG',135],['S',180],['BD',225],['B',270],['BL',315]].forEach(([lab,az])=>{
+    const p=proj(-4,az); if(!onScreen(p,-10)) return;
+    const big=lab.length===1;
+    ctx.font=`${big?700:600} ${big?15:11}px Space Grotesk, sans-serif`; ctx.textAlign='center';
+    ctx.fillStyle= lab==='U' ? '#ff8a8a' : (big?'#e4e2ff':'rgba(200,198,240,0.7)');
+    ctx.fillText(lab,p.x,p.y+5);
+  });
+
+  // ---- info arah pandang ----
+  const hd=document.getElementById('sky-heading');
+  if(hd) hd.textContent=`Menghadap ${dirName(Sky.yaw)} · ${Math.round(Sky.yaw)}°`;
+}
+
+function pickSkyObject(x,y){
+  let best=null, bestD=26;
+  skyObjRegistry.forEach(o=>{ const d=Math.hypot(o.x-x,o.y-y); if(d<bestD){ bestD=d; best=o; } });
+  if(best) openSheet(best);
+}
+
+function openSheet(obj){
+  State.selectedObj=obj;
+  document.getElementById('sheet-title').textContent=obj.name;
+  let meta='';
+  if(obj.type==='star') meta=`Bintang · Konstelasi ${obj.extra.con} · Magnitudo ${obj.extra.mag}`;
+  else if(obj.type==='planet') meta='Objek Tata Surya';
+  else meta=`Objek Deep-Sky · ${obj.extra.type}`;
+  if(obj.extra && isFinite(obj.extra.alt)) meta+=` · ${Math.round(obj.extra.alt)}° di atas cakrawala, arah ${dirName(obj.extra.az)}`;
+  document.getElementById('sheet-meta').textContent=meta;
+  const sheetEl=document.getElementById('obj-sheet');
+  sheetEl.style.transform=''; sheetEl.style.transition='';
+  document.getElementById('sheet-overlay').classList.add('show');
+}
+function closeSheet(){
+  const sheetEl=document.getElementById('obj-sheet');
+  sheetEl.style.transform=''; sheetEl.style.transition='';
+  document.getElementById('sheet-overlay').classList.remove('show');
+}
+
+/* Geser ke bawah pada handle untuk menutup sheet */
+(function setupSheetDrag(){
+  const handle=document.querySelector('#obj-sheet .sheet-handle');
+  const sheetEl=document.getElementById('obj-sheet');
+  if(!handle || !sheetEl) return;
+  let startY=0, currentY=0, dragging=false;
+  function onDown(e){
+    dragging=true; startY=(e.touches? e.touches[0].clientY : e.clientY); currentY=0;
+    sheetEl.style.transition='none';
+  }
+  function onMove(e){
+    if(!dragging) return;
+    const y=(e.touches? e.touches[0].clientY : e.clientY);
+    currentY=Math.max(0, y-startY); // hanya boleh geser ke bawah
+    sheetEl.style.transform=`translateY(${currentY}px)`;
+  }
+  function onUp(){
+    if(!dragging) return;
+    dragging=false;
+    sheetEl.style.transition='transform .2s ease';
+    if(currentY>90){ closeSheet(); }
+    else{ sheetEl.style.transform='translateY(0)'; }
+  }
+  handle.addEventListener('touchstart', onDown, {passive:true});
+  handle.addEventListener('touchmove', onMove, {passive:true});
+  handle.addEventListener('touchend', onUp);
+  handle.addEventListener('mousedown', onDown);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+})();
+
+function askAboutSelected(){
+  if(!State.selectedObj) return;
+  const q=`Ceritakan tentang ${State.selectedObj.name} yang saya lihat di sky map.`;
+  closeSheet();
+  askExternal(q);
+}
+function favSelected(){
+  if(!State.selectedObj) return;
+  addFavorite({name:State.selectedObj.name, desc: State.selectedObj.type==='star'? `Bintang di konstelasi ${State.selectedObj.extra.con}`:'Ditemukan lewat Sky Map', icon: State.selectedObj.type==='star'?'⭐':(State.selectedObj.type==='planet'?'🪐':'🌌')}) && toast('Ditambahkan ke Favorit');
+}
+
+/* ============================================================
+   SCAN / CAMERA
+============================================================ */
+// Link aplikasi ini di claude.ai (untuk tombol "Buka di browser" & "Salin link")
+const APP_URL='';
+let cameraStream=null, scanToken=0, scanAbort=null;
+// Android WebView (dipakai aplikasi Claude di Android) menandai dirinya dengan "; wv)".
+function isWebView(){ return /;\s*wv\)/.test(navigator.userAgent||''); }
+function initScanIfNeeded(){
+  // batalkan analisis yang masih berjalan dari scan sebelumnya
+  scanToken++; scanBusy=false;
+  if(scanAbort){ try{ scanAbort.abort(); }catch(e){} scanAbort=null; }
+  closeLiveCamera();
+  document.getElementById('scan-result-wrap').style.display='none';
+  document.getElementById('scan-live').style.display='flex';
+  ['file-camera','file-fallback'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  initScanDrop();
+  initScanPaste();
+  const box=document.getElementById('scan-paste'); if(box) box.textContent='';
+  updateCamButtons();
+  if(isWebView()){
+    ScanDiag.tap='WebView terdeteksi'; renderScanDiag();
+    // Pemilih file sering diblokir di aplikasi Claude. Bila kamera langsung juga tidak
+    // tersedia, tampilkan petunjuk & kotak tempel sejak awal.
+    if(!liveCamUsable()){
+      document.getElementById('scan-help').hidden=false;
+      document.getElementById('scan-paste-wrap').hidden=false;
+    }
+  }
+  updateLocationUI();
+}
+
+/* ---------- Kamera langsung: viewfinder di dalam aplikasi (getUserMedia) ---------- */
+const Cam={open:false, starting:false, facing:'environment', reqId:0, blocked:''};
+function camPolicyAllows(){
+  // true/false bila browser bisa memberi tahu izin "camera" untuk halaman ini, null bila tidak tahu
+  try{
+    const fp=document.permissionsPolicy||document.featurePolicy;
+    if(fp && typeof fp.allowsFeature==='function') return !!fp.allowsFeature('camera');
+  }catch(e){}
+  return null;
+}
+function inFrame(){ try{ return window.self!==window.top; }catch(e){ return true; } }
+// Kamera langsung hanya ditawarkan bila halaman memang diizinkan memakai kamera.
+// Di claude.ai halaman berjalan dalam bingkai yang menolak kamera, jadi di sana
+// tombol ini disembunyikan dan kamera dibuka lewat aplikasi kamera HP (input file).
+// Bila file HTML ini dibuka langsung di browser HP (https), kamera langsung aktif.
+function liveCamUsable(){
+  if(Cam.blocked) return false;
+  if(!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia==='function')) return false;
+  if(window.isSecureContext===false) return false;
+  const pol=camPolicyAllows();
+  return pol===true || (pol===null && !inFrame());
+}
+function updateCamButtons(){
+  const live=liveCamUsable();
+  document.getElementById('btn-live-cam').hidden=!live;
+  const nat=document.getElementById('lbl-native-cam');
+  nat.classList.toggle('btn-primary', !live);
+  nat.classList.toggle('btn-ghost', live);
+  // tanpa kamera langsung, tombol utama membuka aplikasi kamera HP
+  document.getElementById('lbl-native-txt').textContent = live ? '📸 Aplikasi Kamera HP (mode Malam)' : '📷 Buka Kamera';
+  ScanDiag.cam = live ? 'bisa dicoba'
+    : Cam.blocked ? 'gagal ('+Cam.blocked+')'
+    : camPolicyAllows()===false ? 'diblokir oleh halaman'
+    : 'tidak didukung';
+  renderScanDiag();
+}
+function showCamUI(on){
+  Cam.open=on;
+  document.getElementById('scan-cam').hidden=!on;
+  document.getElementById('scan-live').style.display = on ? 'none' : 'flex';
+  if(on){
+    document.getElementById('cam-status').hidden=false;
+    document.getElementById('cam-status-txt').textContent='Menyalakan kamera… Jika muncul permintaan izin, pilih Izinkan.';
+    document.getElementById('capture-btn').disabled=true;
+    document.getElementById('phone').scrollTop=0;
+  }
+}
+function stopStreamOnly(){
+  if(cameraStream){ cameraStream.getTracks().forEach(t=>{ try{t.stop();}catch(e){} }); cameraStream=null; }
+  const v=document.getElementById('scan-video');
+  if(v && v.srcObject){ try{ v.pause(); }catch(e){} v.srcObject=null; }
+}
+function closeLiveCamera(){
+  const wasOpen=Cam.open;
+  Cam.reqId++; Cam.open=false;
+  stopStreamOnly();
+  const cam=document.getElementById('scan-cam'); if(cam) cam.hidden=true;
+  if(wasOpen) document.getElementById('scan-live').style.display='flex';
+}
+function gumWithTimeout(constraints, ms){
+  return new Promise((res,rej)=>{
+    let done=false;
+    const t=setTimeout(()=>{ done=true; rej({name:'timeout'}); }, ms);
+    navigator.mediaDevices.getUserMedia(constraints).then(s=>{
+      if(done){ s.getTracks().forEach(x=>x.stop()); return; }  // datang terlambat: matikan
+      done=true; clearTimeout(t); res(s);
+    }, e=>{ if(done) return; done=true; clearTimeout(t); rej(e); });
+  });
+}
+function waitVideoReady(v, ms){
+  return new Promise(res=>{
+    if(v.videoWidth) return res();
+    const t=setTimeout(res, ms);
+    v.addEventListener('loadedmetadata', ()=>{ clearTimeout(t); res(); }, {once:true});
+  });
+}
+const CAM_DENIED=['NotAllowedError','SecurityError','PermissionDeniedError'];
+async function startCamStream(){
+  Cam.starting=true;
+  const myReq=++Cam.reqId;
+  try{
+    stopStreamOnly();
+    const tries=[
+      {audio:false, video:{facingMode:{ideal:Cam.facing}, width:{ideal:1920}, height:{ideal:1080}}},
+      {audio:false, video:{facingMode:Cam.facing}},
+      {audio:false, video:true}
+    ];
+    let stream=null, lastErr=null;
+    for(const c of tries){
+      try{ stream=await gumWithTimeout(c, 30000); break; }
+      catch(e){ lastErr=e; if(e && (CAM_DENIED.includes(e.name) || e.name==='timeout')) throw e; }
+    }
+    if(!stream) throw (lastErr||{name:'error'});
+    if(myReq!==Cam.reqId || !Cam.open){ stream.getTracks().forEach(t=>t.stop()); return; } // sudah dibatalkan
+    cameraStream=stream;
+    const v=document.getElementById('scan-video');
+    v.muted=true; v.setAttribute('playsinline',''); v.srcObject=stream;
+    try{ await v.play(); }catch(e){}
+    await waitVideoReady(v, 5000);
+    if(myReq!==Cam.reqId) return;
+    const track=stream.getVideoTracks()[0];
+    const st=(track && track.getSettings) ? track.getSettings() : {};
+    v.style.transform = st.facingMode==='user' ? 'scaleX(-1)' : '';   // kamera depan dicerminkan
+    document.getElementById('cam-status').hidden=true;
+    document.getElementById('capture-btn').disabled=false;
+    let multi=false;
+    try{ multi=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').length>1; }catch(e){}
+    document.getElementById('cam-switch').hidden=!multi;
+    document.getElementById('cam-switch-spacer').hidden=multi;
+    ScanDiag.cam='aktif'+(st.width?` ${st.width}×${st.height}`:''); renderScanDiag();
+  } finally { Cam.starting=false; }
+}
+async function openLiveCamera(){
+  if(Cam.open || Cam.starting) return;
+  ScanDiag.tap='kamera langsung diketuk'; renderScanDiag();
+  document.getElementById('cam-notice').hidden=true;
+  showCamUI(true);
+  try{
+    await startCamStream();
+  }catch(e){
+    const name=(e && (e.name||e.code)) || 'error';
+    showCamUI(false);
+    let why;
+    if(CAM_DENIED.includes(name)){ why='Izin kamera ditolak atau diblokir di tampilan ini.'; Cam.blocked=name; }
+    else if(['NotFoundError','OverconstrainedError','DevicesNotFoundError'].includes(name)){ why='Kamera tidak ditemukan.'; Cam.blocked=name; }
+    else if(['NotReadableError','TrackStartError','AbortError'].includes(name)) why='Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.';
+    else if(name==='timeout') why='Kamera tidak merespons.';
+    else { why='Kamera langsung tidak bisa dibuka di sini.'; Cam.blocked=name; }
+    ScanDiag.cam='gagal ('+name+')';
+    updateCamButtons();
+    const n=document.getElementById('cam-notice');
+    n.textContent=why+' Pakai tombol "📷 Buka Kamera": HP akan membuka aplikasi kamera bawaan.';
+    n.hidden=false;
+    if(isWebView()){
+      document.getElementById('scan-help').hidden=false;
+      document.getElementById('scan-paste-wrap').hidden=false;
+    }
+  }
+}
+async function switchCamera(){
+  if(Cam.starting || !Cam.open) return;
+  const prev=Cam.facing;
+  Cam.facing = prev==='environment' ? 'user' : 'environment';
+  document.getElementById('cam-status').hidden=false;
+  document.getElementById('cam-status-txt').textContent='Mengganti kamera…';
+  document.getElementById('capture-btn').disabled=true;
+  try{ await startCamStream(); }
+  catch(e){
+    Cam.facing=prev; toast('Kamera lain tidak bisa dibuka');
+    try{ await startCamStream(); }catch(e2){ closeLiveCamera(); }
+  }
+}
+async function captureFrame(){
+  const v=document.getElementById('scan-video');
+  if(!cameraStream || !v.videoWidth){ toast('Kamera belum siap'); return; }
+  document.getElementById('capture-btn').disabled=true;
+  const fl=document.getElementById('cam-flash');
+  fl.classList.add('on'); setTimeout(()=>fl.classList.remove('on'), 60);
+  const w=v.videoWidth, h=v.videoHeight, k=Math.min(1, 1568/Math.max(w,h));
+  const c=document.createElement('canvas');
+  c.width=Math.round(w*k); c.height=Math.round(h*k);
+  const ctx=c.getContext('2d');
+  if(v.style.transform){ ctx.translate(c.width,0); ctx.scale(-1,1); }
+  ctx.drawImage(v,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  closeLiveCamera();
+  if(!blob){ toast('Gagal mengambil gambar dari kamera'); return; }
+  ScanDiag.file=`kamera langsung ${c.width}×${c.height}`; renderScanDiag();
+  const file = (typeof File==='function') ? new File([blob],'kamera.jpg',{type:'image/jpeg'}) : blob;
+  processImageFile(file);
+}
+function camPickGallery(){
+  // dipanggil langsung dari ketukan, jadi pemilih galeri boleh dibuka
+  document.getElementById('file-fallback').click();
+}
+function scanBack(){
+  if(Cam.open){ closeLiveCamera(); return; }
+  if(document.getElementById('scan-result-wrap').style.display!=='none'){ initScanIfNeeded(); return; }
+  goto('home');
+}
+function initScanDrop(){
+  const zone=document.getElementById('scan-live');
+  if(!zone || zone._dropInit) return; zone._dropInit=true;
+  const scanOpen=()=>document.getElementById('view-scan').classList.contains('active') && zone.style.display!=='none' && !document.getElementById('scan-btns').hidden;
+  zone.addEventListener('dragover',e=>{ e.preventDefault(); zone.classList.add('dragging'); });
+  zone.addEventListener('dragleave',()=>zone.classList.remove('dragging'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault(); zone.classList.remove('dragging');
+    const f=e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f && scanOpen()) processImageFile(f);
+  });
+  document.addEventListener('paste',e=>{
+    if(!scanOpen()) return;
+    const it=[...(e.clipboardData?e.clipboardData.items:[])].find(i=>i.kind==='file' && i.type.startsWith('image/'));
+    const f=it && it.getAsFile(); if(f){ e.preventDefault(); processImageFile(f); }
+  });
+}
+function initScanPaste(){
+  const box=document.getElementById('scan-paste');
+  if(!box || box._init) return; box._init=true;
+  box.addEventListener('paste',e=>{
+    const items=[...(e.clipboardData?e.clipboardData.items:[])];
+    const it=items.find(i=>i.kind==='file' && i.type.startsWith('image/'));
+    const f=it && it.getAsFile();
+    e.preventDefault(); e.stopPropagation();
+    ScanDiag.file='tempel: '+(f?`${f.type} ${Math.round(f.size/1024)} KB`:'bukan gambar ('+items.map(i=>i.type).join(',')+')'); renderScanDiag();
+    if(f){ box.textContent=''; box.blur(); processImageFile(f); }
+    else toast('Clipboard tidak berisi gambar. Salin fotonya dulu dari Galeri.');
+  });
+  // Sebagian keyboard (Gboard/Samsung) menyisipkan gambar sebagai <img>, bukan event paste.
+  box.addEventListener('input',async()=>{
+    const img=box.querySelector('img');
+    if(!img){ if(box.textContent.trim()) box.textContent=''; return; }
+    const src=img.getAttribute('src')||''; box.textContent='';
+    ScanDiag.file='sisip keyboard: '+src.slice(0,20); renderScanDiag();
+    try{
+      const b=await (await fetch(src)).blob();
+      processImageFile(new File([b],'tempel.'+((b.type.split('/')[1])||'jpg'),{type:b.type||'image/jpeg'}));
+    }catch(err){ toast('Gambar dari keyboard tidak bisa dibaca. Coba lewat Salin → Tempel.'); }
+  });
+}
+function stopCamera(){ closeLiveCamera(); } // nama lama, tetap dipakai beberapa tempat
+function handleFileFallback(evt){
+  const file=evt.target.files && evt.target.files[0];
+  clearTimeout(scanPickTimer);
+  ScanDiag.file=file? `${file.type||'?'} ${Math.round(file.size/1024)} KB` : 'dibatalkan'; renderScanDiag();
+  if(file) document.getElementById('scan-help').hidden=true;
+  evt.target.value=''; // supaya memilih foto yang sama lagi tetap memicu onchange
+  if(file) processImageFile(file);
+}
+let scanBusy=false, scanPickTimer=null, scanPickHidden=false;
+const ScanDiag={ai:'?', img:'?', cam:'?', tap:'-', file:'-'};
+function renderScanDiag(){
+  const el=document.getElementById('scan-diag-txt'); if(!el) return;
+  el.textContent=`AI: ${ScanDiag.ai} · Foto ke AI: ${ScanDiag.img}\nKamera langsung: ${ScanDiag.cam}\nTombol: ${ScanDiag.tap} · File: ${ScanDiag.file}`;
+}
+function scanPickStarted(kind){
+  ScanDiag.tap=kind+' diketuk'; ScanDiag.file='menunggu'; renderScanDiag();
+  scanPickHidden=false; clearTimeout(scanPickTimer);
+  // Pemilih file/kamera yang benar-benar terbuka membuat halaman tersembunyi atau
+  // kehilangan fokus. Jika tidak terjadi apa-apa, kemungkinan diblokir oleh aplikasi.
+  scanPickTimer=setTimeout(()=>{
+    if(!scanPickHidden && ScanDiag.file==='menunggu'){
+      ScanDiag.file='tidak ada respons'; renderScanDiag();
+      document.getElementById('scan-help').hidden=false;
+      document.getElementById('scan-paste-wrap').hidden=false;
+    }
+  },2500);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden) return;
+  scanPickHidden=true;
+  // aplikasi ditinggalkan: matikan kamera agar tidak menyala di latar belakang
+  if(Cam.open && !Cam.starting) closeLiveCamera();
+});
+window.addEventListener('blur',()=>{ scanPickHidden=true; });
+function copyAppLink(){
+  const url=APP_URL;
+  const done=()=>toast('Link disalin. Tempel di Chrome/Safari.');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(()=>fallbackCopy(url,done));
+  } else fallbackCopy(url,done);
+}
+function fallbackCopy(t,done){
+  const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast(t); }
+  ta.remove();
+}
+async function processImageFile(file){
+  if(scanBusy) return;
+  if(file.type && !file.type.startsWith('image/') && !/\.(hei[cf]|jpe?g|png|webp|gif)$/i.test(file.name||'')){
+    toast('File ini bukan gambar.'); return;
+  }
+  scanBusy=true;
+  const myToken=scanToken;
+  try{ await processImage(file, myToken); } finally { if(myToken===scanToken) scanBusy=false; }
+}
+// Ubah File apa pun (JPG/PNG/WEBP/HEIC bila browser bisa membacanya) menjadi JPEG maks maxSide px.
+async function decodeToCanvas(file, maxSide){
+  let src=null, w=0, h=0, cleanup=()=>{};
+  try{
+    if(window.createImageBitmap){
+      src=await createImageBitmap(file, {imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));
+      w=src.width; h=src.height; cleanup=()=>{ try{src.close();}catch(e){} };
+    }
+  }catch(e){ src=null; }
+  if(!src){
+    const url=URL.createObjectURL(file);
+    try{
+      src=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=url; });
+      w=src.naturalWidth; h=src.naturalHeight;
+    }catch(e){ URL.revokeObjectURL(url); return null; }
+    cleanup=()=>URL.revokeObjectURL(url);
+  }
+  if(!w||!h){ cleanup(); return null; }
+  const scale=Math.min(1, maxSide/Math.max(w,h));
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*scale)); c.height=Math.max(1,Math.round(h*scale));
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  cleanup();
+  return c;
+}
+async function downscaleImage(file, maxSide){
+  const c=await decodeToCanvas(file, maxSide);
+  if(!c) return null;
+  let q=0.85, blob=null;
+  for(let i=0;i<4;i++){
+    blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+    if(!blob) return null;
+    if(blob.size<2.5*1024*1024) break;
+    q-=0.15;
+  }
+  return {dataUrl:c.toDataURL('image/jpeg',q), blob};
+}
+/* Objek terang di atas cakrawala saat ini (dihitung sendiri, tanpa AI).
+   Dipakai sebagai petunjuk untuk AI dan sebagai cadangan bila AI foto tidak tersedia. */
+const PLANET_MAG={Venus:-4.2, Jupiter:-2.3, Mars:0.6, Saturn:0.8, Mercury:0.2};
+function visibleSkyNow(limit){
+  const L=State.location||DEFAULT_LOC, jd=julianDate(new Date()), lst=lstDeg(jd,L.lon);
+  const hz=(ra,dec)=>raDecToAltAz(ra,dec,L.lat,lst);
+  const sunRD=getPlanetRaDec('Sun',jd), sun=hz(sunRD.ra,sunRD.dec);
+  const items=[];
+  const md=getMoonRaDec(jd), mh=hz(md.ra,md.dec);
+  if(mh.alt>0) items.push({name:'Bulan', alt:mh.alt, az:mh.az, mag:-12});
+  Object.keys(PLANET_ID).forEach(n=>{
+    const rd=getPlanetRaDec(n,jd), h=hz(rd.ra,rd.dec);
+    if(h.alt>2) items.push({name:PLANET_ID[n], alt:h.alt, az:h.az, mag:PLANET_MAG[n]});
+  });
+  STAR_CATALOG.forEach(([name,ra,dec,mag,con])=>{
+    if(mag>1.6) return;
+    const h=hz(ra,dec); if(h.alt>5) items.push({name, con:CON_NAMES[con]||con, alt:h.alt, az:h.az, mag});
+  });
+  items.sort((a,b)=>a.mag-b.mag);
+  // siang hanya Bulan/Venus yang mungkin tampak; senja/fajar hanya objek paling terang
+  const maxMag = sun.alt>-0.8 ? -4 : sun.alt>-12 ? 0.6 : 99;
+  return {sunAlt:sun.alt, place:L.name, items:items.filter(o=>o.mag<=maxMag).slice(0, limit||8)};
+}
+function skyContextText(sky){
+  const list=sky.items.map(o=>`${o.name}${o.con?' (rasi '+o.con+')':''} tinggi ${Math.round(o.alt)}° arah ${dirName(o.az)}`).join('; ');
+  const sunTxt = sky.sunAlt>-0.8 ? 'Matahari masih di atas cakrawala (siang)' : sky.sunAlt>-12 ? 'langit senja/fajar' : 'malam';
+  return `Kondisi langit saat ini menurut hitungan aplikasi: ${sunTxt}. Objek terang di atas cakrawala: ${list||'tidak ada'}.`;
+}
+function skyNowCardHTML(sky){
+  const note = sky.sunAlt>-0.8 ? 'Sekarang masih siang, jadi bintang belum terlihat. Hanya Bulan atau Venus yang kadang tampak. Coba scan lagi setelah gelap.'
+    : sky.sunAlt>-12 ? 'Langit masih senja atau fajar: baru objek paling terang yang terlihat.' : '';
+  const rows = sky.items.length
+    ? sky.items.map(o=>`<li><b>${escapeHTML(o.name)}</b><span>${Math.round(o.alt)}° · ${escapeHTML(dirName(o.az))}</span></li>`).join('')
+    : `<li><b>${sky.sunAlt>-0.8?'Belum ada objek yang mudah terlihat':'Tidak ada objek terang di atas cakrawala'}</b></li>`;
+  return `<div class="result-card sky-now"><h4>Objek terang di langitmu sekarang</h4>
+    ${note?`<p style="font-size:12px;color:var(--txt-2);margin-bottom:6px;">${note}</p>`:''}
+    <ul>${rows}</ul>
+    <p style="font-size:11.5px;color:var(--txt-3);margin-top:8px;">Dihitung untuk ${escapeHTML(sky.place)}. Angka = tinggi di atas cakrawala, lalu arah mata angin. Cocokkan dengan arah kamu memotret.</p></div>`;
+}
+// Cari objek hasil scan di katalog Sky Map, lalu arahkan peta ke sana.
+function findSkyTarget(name){
+  const q=String(name||'').toLowerCase();
+  if(!q) return null;
+  const L=State.location||DEFAULT_LOC, jd=julianDate(new Date()), lst=lstDeg(jd,L.lon);
+  const hz=(ra,dec)=>raDecToAltAz(ra,dec,L.lat,lst);
+  if(/\bbulan\b|\bmoon\b/.test(q)){ const m=getMoonRaDec(jd); return {...hz(m.ra,m.dec), label:'Bulan'}; }
+  if(/matahari|\bsun\b/.test(q)){ const m=getPlanetRaDec('Sun',jd); return {...hz(m.ra,m.dec), label:'Matahari'}; }
+  for(const [en,id] of Object.entries(PLANET_ID)){
+    if(q.includes(id.toLowerCase()) || q.includes(en.toLowerCase())){ const r=getPlanetRaDec(en,jd); return {...hz(r.ra,r.dec), label:id}; }
+  }
+  const star=STAR_CATALOG.find(s=>q.includes(s[0].toLowerCase()));
+  if(star) return {...hz(star[1],star[2]), label:star[0]};
+  for(const [con,idName] of Object.entries(CON_NAMES)){
+    if(q.includes(con.toLowerCase()) || q.includes(idName.toLowerCase())){
+      const ms=STAR_CATALOG.filter(s=>s[4]===con).map(s=>hz(s[1],s[2]));
+      if(!ms.length) continue;
+      // rata-rata arah anggota rasi lewat vektor satuan
+      let x=0,y=0,z=0; ms.forEach(h=>{ const a=toRad(h.alt), b=toRad(h.az); x+=Math.cos(a)*Math.sin(b); y+=Math.cos(a)*Math.cos(b); z+=Math.sin(a); });
+      return {alt:toDeg(Math.atan2(z,Math.hypot(x,y))), az:norm360(toDeg(Math.atan2(x,y))), label:'rasi '+idName};
+    }
+  }
+  return null;
+}
+function showOnSkyMap(name){
+  const t=findSkyTarget(name);
+  goto('skymap');
+  if(!t) return;
+  setTimeout(()=>{
+    faceDirection(t.az, Math.max(0, Math.min(85, t.alt)));
+    toast(t.alt<0 ? `${t.label} sedang di bawah cakrawala` : `Menghadap ${t.label}`);
+  }, 150);
+}
+function scanActionsHTML(extra){
+  return `<div class="sheet-actions" style="margin-top:16px;">
+      <button class="secondary" onclick="goto('scan')">Scan Lagi</button>${extra||''}
+    </div>`;
+}
+async function processImage(file, token){
+  closeLiveCamera();
+  const stale=()=>token!==undefined && token!==scanToken;   // pengguna sudah memulai scan baru
+  document.getElementById('scan-live').style.display='none';
+  const wrap=document.getElementById('scan-result-wrap');
+  wrap.style.display='block';
+  document.getElementById('phone').scrollTop=0;
+  wrap.innerHTML=`<div class="result-body"><div class="loader"><div class="spinner"></div> Menyiapkan foto...</div></div>`;
+  const img = await downscaleImage(file, 1568).catch(()=>null);
+  if(stale()) return;
+  const dataUrl = img && img.dataUrl;
+  if(!img){
+    wrap.innerHTML=`<div class="result-body"><div class="result-card"><h4>Gambar Tidak Dapat Dibaca</h4><p>Browser ini tidak bisa membuka file tersebut (sering terjadi pada foto HEIC dari iPhone). Coba foto lain, atau ubah dulu ke JPG. Di iPhone: Pengaturan → Kamera → Format → <b>Paling Kompatibel</b>.</p></div></div><div style="padding:0 20px;"><button class="btn-ghost" onclick="goto('scan')">Scan Ulang</button></div>`;
+    return;
+  }
+  let sky={sunAlt:-90, place:'', items:[]};
+  try{ sky=visibleSkyNow(8); }catch(e){}
+  // AI tidak bisa menerima foto di tampilan ini: tetap tampilkan foto + daftar objek terang
+  if(AIImages===false){
+    State.lastScanResult=null;
+    wrap.innerHTML=`
+      <img src="${dataUrl}" class="result-img" alt="Foto yang diambil">
+      <div class="result-body">
+        <div class="result-card"><h4>Analisis AI Tidak Tersedia</h4><p>Foto berhasil diambil, tetapi tampilan ini tidak bisa mengirim foto ke AI. Cocokkan fotomu dengan daftar objek terang di bawah, atau buka AstroLearn lewat browser HP untuk analisis AI.</p></div>
+        ${skyNowCardHTML(sky)}
+        ${scanActionsHTML(`<button class="primary" onclick="goto('skymap')">Buka Sky Map</button>`)}
+      </div>`;
+    return;
+  }
+  const locTxt=State.location? `${State.location.lat.toFixed(3)}, ${State.location.lon.toFixed(3)} (${State.location.name})` : 'tidak diketahui';
+  wrap.innerHTML=`
+    <img src="${dataUrl}" class="result-img" alt="Foto yang diambil">
+    <div class="result-body">
+      <div class="loader"><div class="spinner"></div> AstroLearn sedang menganalisis gambar...</div>
+    </div>
+    <div style="padding:0 20px;"><button class="btn-ghost" onclick="goto('scan')">Scan Ulang</button></div>
+  `;
+  const ac=(typeof AbortController==='function') ? new AbortController() : null;
+  scanAbort=ac;
+  try{
+    const sample=await needSample();
+    const raw = await sample.json(`Kamu adalah modul identifikasi objek langit di aplikasi ASTROLEARN untuk pelajar pemula. Analisis foto terlampir dari sisi astronomi saja: bintang, planet, Bulan, Matahari, rasi bintang, atau fenomena langit. Konteks pengamatan: lokasi sekitar ${locTxt}, waktu lokal ${new Date().toLocaleString('id-ID')}.
+${skyContextText(sky)} Pakai daftar ini sebagai petunjuk untuk menamai titik terang di foto, tetapi tetap utamakan apa yang benar-benar tampak di foto; jangan menyebut objek yang tidak terlihat.
+Jika foto bukan foto langit atau objek langit, isi "detected" dengan false, "name" dengan ringkasan singkat isi foto, dan "explanation" dengan penjelasan sopan bahwa tidak ada objek astronomi yang terdeteksi plus saran memotret langit yang lebih baik. Jika ada objek langit, "explanation" berisi penjelasan edukatif 3-5 kalimat. "confidence" salah satu dari "Tinggi", "Sedang", "Rendah". Semua teks dalam Bahasa Indonesia.
+Balas hanya dengan JSON: {"detected":true,"name":"...","confidence":"Tinggi","explanation":"..."}`, ac ? {images:[img.blob], cache:false, signal:ac.signal} : {images:[img.blob], cache:false});
+    if(stale()) return;
+    if(!raw || typeof raw!=='object') throw {code:'invalid_json'};
+    const result={detected:raw.detected!==false, name:String(raw.name||'Tidak diketahui'), confidence:['Tinggi','Sedang','Rendah'].includes(raw.confidence)?raw.confidence:'Sedang', explanation:String(raw.explanation||'')};
+    State.stats.scan++;
+    saveState();
+    renderScanResult(result, dataUrl, sky);
+  }catch(e){
+    if(stale()) return;
+    const body=document.querySelector('#scan-result-wrap .result-body');
+    if(body) body.innerHTML=`
+      <div class="result-card"><h4>Gagal Menganalisis</h4><p>${escapeHTML(aiErrorMessage(e))}<span class="err-code">Kode: ${escapeHTML(String((e&&e.code)||'unknown'))}</span></p></div>
+      ${skyNowCardHTML(sky)}`;
+    console.warn('[scan]', e);
+  }finally{
+    if(scanAbort===ac) scanAbort=null;
+  }
+}
+function renderScanResult(result, dataUrl, sky){
+  State.lastScanResult = result; // simpan di State, bukan disisipkan langsung ke HTML (rawan gagal)
+  const wrap=document.getElementById('scan-result-wrap');
+  const badge = result.detected!==false
+    ? `<span class="conf-badge">✓ Terdeteksi · Keyakinan ${escapeHTML(result.confidence||'-')}</span>`
+    : `<span class="conf-badge" style="background:rgba(255,119,119,0.12);color:var(--danger);border-color:rgba(255,119,119,0.3)">✗ Tidak Terdeteksi</span>`;
+  const onMap = result.detected!==false && findSkyTarget(result.name);
+  wrap.innerHTML=`
+    <img src="${dataUrl}" class="result-img" alt="Foto yang dianalisis">
+    <div class="result-body">
+      ${badge}
+      <div class="result-card">
+        <h4>${result.detected!==false? 'Objek Teridentifikasi':'Hasil Analisis'}</h4>
+        <p style="font-size:16px;font-weight:600;font-family:'Space Grotesk',sans-serif;margin-bottom:8px;">${escapeHTML(result.name||'Tidak diketahui')}</p>
+        <p>${escapeHTML(result.explanation||'')}</p>
+      </div>
+      ${scanActionsHTML(`${result.detected!==false? `<button class="secondary" id="scan-fav-btn" onclick="saveScanFav()">☆ Simpan</button>`:''}
+        <button class="primary" onclick="askAboutLastScan()">Tanya AI</button>`)}
+      ${onMap?`<button class="btn-ghost" style="margin-top:10px;" onclick="showOnSkyMap(State.lastScanResult&&State.lastScanResult.name)">🌌 Lihat posisinya di Sky Map</button>`:''}
+      ${sky && sky.items ? skyNowCardHTML(sky) : ''}
+    </div>`;
+}
+function askAboutLastScan(){
+  const r=State.lastScanResult;
+  const name = r && r.name ? r.name : 'objek ini';
+  askExternal(`Ceritakan lebih lanjut tentang ${name} yang baru saja saya scan.`);
+}
+function saveScanFav(){
+  const r=State.lastScanResult;
+  if(!r || !r.name){ toast('Tidak ada hasil scan untuk disimpan'); return; }
+  if(addFavorite({name:r.name, desc:(r.explanation||'').slice(0,80), icon:'📷'})) toast('Ditambahkan ke Favorit');
+}
+
+/* ============================================================
+   FAVORITES / PROFILE
+============================================================ */
+function addFavorite(item){
+  if(State.favorites.some(f=>f.name===item.name)) { toast('Sudah ada di Favorit'); return false; }
+  State.favorites.unshift(item);
+  saveState();
+  return true;
+}
+function renderFavorites(){
+  const el=document.getElementById('fav-list');
+  if(State.favorites.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="em">☆</div><div>Belum ada objek favorit. Simpan bintang, planet, atau hasil scan dari Sky Map dan Scan untuk melihatnya di sini.</div></div>`;
+    return;
+  }
+  el.innerHTML=State.favorites.map((f,i)=>`
+    <div class="fav-item">
+      <div class="fav-icon">${escapeHTML(f.icon||'⭐')}</div>
+      <div class="grow"><h4>${escapeHTML(f.name)}</h4><p>${escapeHTML(f.desc||'')}</p></div>
+      <button class="icon-btn" onclick="askFav(${i})" title="Tanya AI">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a6a3d6" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H6l-3 3v-4.5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="removeFav(${i})" title="Hapus">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f77" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>`).join('');
+}
+function removeFav(i){ State.favorites.splice(i,1); saveState(); renderFavorites(); }
+function askFav(i){ const f=State.favorites[i]; if(f) askExternal(`Ceritakan tentang ${f.name}`); }
+function renderProfile(){
+  document.getElementById('stat-scan').textContent=State.stats.scan;
+  document.getElementById('stat-chat').textContent=State.stats.chat;
+  document.getElementById('stat-fav').textContent=State.favorites.length;
+  updateLocationUI();
+  renderStudyHistory();
+}
+function renderStudyHistory(){
+  const el=document.getElementById('study-history-list');
+  if(!el) return;
+  const questions = State.chatHistory.filter(m=>m.role==='user');
+  if(!State.hasChattedBefore || questions.length===0){
+    el.innerHTML = `<div class="empty-state" style="padding:24px 20px;"><div class="em">📖</div><div>Riwayat pertanyaan yang kamu ajukan di Chat AI akan muncul di sini setelah kamu keluar dari fitur Chat.</div></div>`;
+    return;
+  }
+  el.innerHTML = questions.slice().reverse().map(m=>`
+    <div class="fav-item" onclick="goto('chat')" style="cursor:pointer;">
+      <div class="fav-icon">💬</div>
+      <div class="grow"><h4 style="white-space:normal;">${m.text}</h4><p>${m.time}</p></div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   KUIS LIVE — main bersama secara real-time (gaya kuis kelas).
+   Semua status lewat "presence" di ruang bernama quiz-<kode>:
+   host menyiarkan soal/fase/papan skor, pemain menyiarkan jawabannya.
+   Kunci jawaban baru dikirim saat fase "reveal".
+============================================================ */
+const Live = {
+  lobby:null, lobbyState:'init', // init | ok | none
+  game:null, role:null, code:null, unsubs:[],
+  // host
+  questions:[], qi:-1, phase:'lobby', topic:'', dur:20, qStart:0, answers:{}, scores:{}, names:{}, revealTimer:null, lastRes:{},
+  // pemain
+  hostPeer:null, hostState:null, hostSeen:0, myAns:null,
+  tick:null, creating:false, joinMsg:''
+};
+const LIVE_COLORS=['#e5484d','#3e7bfa','#e0a400','#2ba86a'];
+const LIVE_SHAPES=['▲','◆','●','■'];
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+async function initLiveLobby(){
+  if(Live.lobbyState!=='init') return;
+  Live.lobbyState='loading';
+  const room = (window.claude && typeof window.claude.use==='function') ? await claude.use('room').catch(()=>null) : null;
+  if(!room){ Live.lobbyState='none'; renderLive(); return; }
+  Live.lobby=room; Live.lobbyState='ok';
+  room.onPeers(()=>{ if(State.view==='live' && !Live.game) renderLiveRoomsList(); }, ()=>{});
+  renderLive();
+}
+function openRooms(){
+  if(!Live.lobby) return [];
+  try{
+    return Live.lobby.peers().filter(p=>!p.isMe && p.presence && p.presence.liveHost && p.presence.liveHost.phase!=='end')
+      .map(p=>p.presence.liveHost).filter(h=>typeof h.code==='string' && /^[A-Z0-9]{4}$/.test(h.code));
+  }catch(e){ return []; }
+}
+
+/* ---------------- tampilan ---------------- */
+function liveEsc(s){ return escapeHTML(String(s==null?'':s)).replace(/<br>/g,' '); }
+function renderLive(){
+  const root=document.getElementById('live-root'); if(!root) return;
+  if(Live.game && Live.role==='host') return renderHost(root);
+  if(Live.game && Live.role==='player') return renderPlayer(root);
+  renderLiveHome(root);
+}
+function renderLiveHome(root){
+  const noRoom = Live.lobbyState==='none';
+  root.innerHTML=`
+    <div class="live-hero">
+      <div class="live-hero-art" aria-hidden="true">${['▲','◆','●','■'].map((s,i)=>`<span style="background:${LIVE_COLORS[i]}">${s}</span>`).join('')}</div>
+      <div><h3>Main kuis bareng teman</h3><p>Satu orang jadi host, lainnya gabung pakai kode. Semua menjawab bersamaan, yang benar dan paling cepat dapat poin terbanyak.</p></div>
+    </div>
+    ${noRoom?`<div class="ai-note" style="margin:0 20px 14px;">Kuis Live belum tersedia di versi ini.</div>`:''}
+    <div class="live-card">
+      <h4>Gabung ruang</h4>
+      <div class="live-join">
+        <input id="live-code-input" class="modal-input" maxlength="4" placeholder="KODE" autocomplete="off" autocapitalize="characters" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter')joinLive()" ${noRoom?'disabled':''}>
+        <button class="btn-primary" style="width:auto;padding:0 22px;" onclick="joinLive()" ${noRoom?'disabled':''}>Gabung</button>
+      </div>
+      <div id="live-join-msg" class="live-msg">${liveEsc(Live.joinMsg)}</div>
+      <div id="live-rooms"></div>
+    </div>
+    <div class="live-card">
+      <h4>Jadi host</h4>
+      <label class="live-lbl" for="live-topic">Topik</label>
+      <select id="live-topic" class="modal-select">
+        ${TOPICS.map(t=>`<option>${liveEsc(t.label)}</option>`).join('')}
+        <option>Tata Surya</option><option>Rasi Bintang</option><option>Topik astronomi umum untuk pemula</option>
+      </select>
+      <div class="coord-row">
+        <div><label class="live-lbl" for="live-count">Jumlah soal</label><select id="live-count" class="modal-select"><option value="5">5 soal</option><option value="10" selected>10 soal</option></select></div>
+        <div><label class="live-lbl" for="live-dur">Waktu per soal</label><select id="live-dur" class="modal-select"><option value="15">15 detik</option><option value="20" selected>20 detik</option><option value="30">30 detik</option></select></div>
+      </div>
+      <button class="btn-primary" style="margin-top:16px;" onclick="createLive()" ${noRoom||Live.creating?'disabled':''}>${Live.creating?'Menyiapkan soal…':'Buat Ruang Kuis'}</button>
+    </div>`;
+  renderLiveRoomsList();
+}
+function renderLiveRoomsList(){
+  const el=document.getElementById('live-rooms'); if(!el) return;
+  const rooms=openRooms();
+  el.innerHTML = rooms.length ? `<div class="live-sub">Ruang yang sedang dibuka</div>` + rooms.map(h=>`
+    <button class="live-room" onclick="joinLive('${h.code}')">
+      <b>${liveEsc(h.code)}</b><span>${liveEsc(h.topic||'Kuis')}<small>${+h.players||0} pemain · ${h.phase==='lobby'?'menunggu':'sedang main'}</small></span><i>Gabung →</i>
+    </button>`).join('') : '';
+}
+function liveTimerBar(){ return `<div class="live-timer"><div id="live-timer-fill"></div></div><div class="live-timer-txt" id="live-timer-txt"></div>`; }
+function optionButtons(opts, onclickFn, marks){
+  return `<div class="live-opts">${opts.map((o,i)=>`
+    <button class="live-opt ${marks?marks[i]:''}" style="--c:${LIVE_COLORS[i]}" ${onclickFn?`onclick="${onclickFn}(${i})"`:'disabled'}>
+      <span class="shape">${LIVE_SHAPES[i]}</span><span class="txt">${liveEsc(o)}</span>
+    </button>`).join('')}</div>`;
+}
+function boardHTML(board, highlightName){
+  if(!board || !board.length) return `<p class="live-msg">Belum ada skor.</p>`;
+  return `<ol class="live-board">${board.map(([n,sc],i)=>`<li class="${n===highlightName?'me':''}"><span class="rk">${i+1}</span><span class="nm">${liveEsc(n)}</span><b>${sc}</b></li>`).join('')}</ol>`;
+}
+
+/* ---------------- HOST ---------------- */
+function genCode(){ let c=''; for(let i=0;i<4;i++) c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]; return c; }
+async function createLive(){
+  if(Live.creating) return;
+  const topic=document.getElementById('live-topic').value, n=+document.getElementById('live-count').value, dur=+document.getElementById('live-dur').value;
+  Live.creating=true; renderLive();
+  try{
+    const qs=await generateQuiz(topic, n);
+    const code=genCode();
+    const game=await Live.lobby.join('quiz-'+code.toLowerCase());
+    Object.assign(Live,{game, role:'host', code, questions:qs, qi:-1, phase:'lobby', topic, dur, answers:{}, scores:{}, names:{}, lastRes:{}});
+    Live.unsubs.push(game.onPeers(onHostPeers, e=>liveEnded('Koneksi ruang terputus.')));
+    hostBroadcast();
+    startLiveTick();
+  }catch(e){
+    toast(e && e.code ? aiErrorMessage(e) : 'Gagal membuat ruang. Coba lagi.');
+  }
+  Live.creating=false; renderLive();
+}
+function players(){
+  if(!Live.game) return [];
+  return Live.game.peers().filter(p=>!p.sameTab && p.presence && p.presence.live && p.presence.live.role==='player');
+}
+function playerName(p){ return String(p.presence.live.name||'Pemain').slice(0,20); }
+function onHostPeers(){
+  players().forEach(p=>{
+    Live.names[p.peer]=playerName(p);
+    if(!(p.peer in Live.scores)) Live.scores[p.peer]=0;
+    const a=p.presence.live.ans;
+    if(Live.phase==='question' && a && a.qi===Live.qi && Number.isInteger(a.a) && !(p.peer in Live.answers)){
+      Live.answers[p.peer]={a:a.a, t:Math.max(0,p.updatedAt-Live.qStart)};
+    }
+  });
+  if(Live.phase==='question'){
+    const ps=players();
+    if(ps.length && ps.every(p=>p.peer in Live.answers)) hostReveal();
+  }
+  if(Live.phase==='lobby') hostBroadcast(); // perbarui jumlah pemain di lobi
+  renderLive();
+}
+function boardList(limit){
+  return Object.entries(Live.scores).map(([peer,sc])=>[Live.names[peer]||'Pemain',sc,peer]).sort((a,b)=>b[1]-a[1]).slice(0,limit);
+}
+function hostBroadcast(){
+  const q=Live.questions[Live.qi];
+  const st={role:'host', code:Live.code, topic:Live.topic, phase:Live.phase, qi:Live.qi, total:Live.questions.length, dur:Live.dur};
+  if(q && Live.phase!=='lobby'){ st.q={text:q.q.slice(0,400), options:q.options.map(o=>String(o).slice(0,120))}; }
+  if(Live.phase==='reveal' || Live.phase==='end'){
+    if(q){ st.correct=q.correct; st.expl=String(q.explanation||'').slice(0,300); st.counts=q.options.map((_,i)=>Object.values(Live.answers).filter(x=>x.a===i).length); }
+    st.board=boardList(Live.phase==='end'?10:5).map(([n,s])=>[n,s]);
+    st.res=Live.lastRes;
+  }
+  Live.game.presence({live:st}).catch(()=>{});
+  Live.lobby.presence({liveHost:{code:Live.code, topic:Live.topic, players:players().length, phase:Live.phase}}).catch(()=>{});
+}
+function hostStart(){ hostNext(); }
+function hostNext(){
+  clearTimeout(Live.revealTimer);
+  if(Live.qi+1>=Live.questions.length){ Live.phase='end'; hostBroadcast(); renderLive(); return; }
+  Live.qi++; Live.phase='question'; Live.answers={}; Live.qStart=Date.now();
+  hostBroadcast(); renderLive();
+}
+function hostReveal(){
+  if(Live.phase!=='question') return;
+  const q=Live.questions[Live.qi], durMs=Live.dur*1000, res={};
+  Object.keys(Live.scores).forEach(peer=>{
+    const a=Live.answers[peer];
+    let gain=0;
+    if(a && a.a===q.correct) gain=Math.round(1000-500*Math.min(1,a.t/durMs));
+    Live.scores[peer]+=gain;
+    res[peer]=[gain, Live.scores[peer], a?a.a:-1];
+  });
+  const ranked=Object.entries(Live.scores).sort((a,b)=>b[1]-a[1]);
+  ranked.forEach(([peer],i)=>{ if(res[peer]) res[peer].push(i+1); });
+  Live.lastRes=res; Live.phase='reveal';
+  hostBroadcast(); renderLive();
+}
+function renderHost(root){
+  const ps=players(), q=Live.questions[Live.qi];
+  if(Live.phase==='lobby'){
+    root.innerHTML=`
+      <div class="live-code-box"><span>Kode ruang</span><b>${Live.code}</b><small>Minta teman membuka AstroLearn → Kuis Live → masukkan kode ini</small></div>
+      <div class="live-card"><h4>${ps.length} pemain bergabung</h4>
+        <div class="live-players">${ps.length?ps.map(p=>`<span>${liveEsc(playerName(p))}</span>`).join(''):'<p class="live-msg">Menunggu pemain…</p>'}</div>
+        <p class="live-msg" style="margin-top:10px;">${liveEsc(Live.topic)} · ${Live.questions.length} soal · ${Live.dur} detik per soal</p>
+        <button class="btn-primary" style="margin-top:14px;" onclick="hostStart()" ${ps.length?'':'disabled'}>Mulai Kuis</button>
+        <button class="btn-ghost" style="margin-top:10px;" onclick="leaveLive()">Batalkan</button>
+      </div>`;
+    return;
+  }
+  if(Live.phase==='question'){
+    const answered=Object.keys(Live.answers).length;
+    root.innerHTML=`
+      <div class="live-q-head"><span>Soal ${Live.qi+1}/${Live.questions.length}</span><span>${answered}/${ps.length} menjawab</span></div>
+      ${liveTimerBar()}
+      <div class="live-q">${liveEsc(q.q)}</div>
+      ${optionButtons(q.options,null)}
+      <div style="padding:0 20px 20px;"><button class="btn-ghost" onclick="hostReveal()">Tampilkan Jawaban</button></div>`;
+    return;
+  }
+  if(Live.phase==='reveal'){
+    const counts=q.options.map((_,i)=>Object.values(Live.answers).filter(x=>x.a===i).length);
+    root.innerHTML=`
+      <div class="live-q-head"><span>Soal ${Live.qi+1}/${Live.questions.length}</span><span>Jawaban</span></div>
+      <div class="live-q">${liveEsc(q.q)}</div>
+      ${optionButtons(q.options.map((o,i)=>`${o}  (${counts[i]})`),null,q.options.map((_,i)=>i===q.correct?'right':'dim'))}
+      <div class="live-expl">${liveEsc(q.explanation)}</div>
+      <div class="live-card"><h4>Papan skor</h4>${boardHTML(boardList(5))}
+        <button class="btn-primary" style="margin-top:14px;" onclick="hostNext()">${Live.qi+1<Live.questions.length?'Soal Berikutnya':'Lihat Hasil Akhir'}</button></div>`;
+    return;
+  }
+  // end
+  const b=boardList(10);
+  root.innerHTML=`
+    <div class="live-podium">${[1,0,2].map(i=>b[i]?`<div class="pod p${i+1}"><span>${liveEsc(b[i][0])}</span><b>${b[i][1]}</b><i>${i+1}</i></div>`:'<div class="pod empty"></div>').join('')}</div>
+    <div class="live-card"><h4>Hasil akhir</h4>${boardHTML(b)}
+      <button class="btn-primary" style="margin-top:14px;" onclick="leaveLive()">Selesai</button></div>`;
+}
+
+/* ---------------- PEMAIN ---------------- */
+async function joinLive(code){
+  const input=document.getElementById('live-code-input');
+  code=(code||(input&&input.value)||'').toUpperCase().trim();
+  if(!/^[A-Z0-9]{4}$/.test(code)){ Live.joinMsg='Masukkan kode 4 karakter.'; renderLive(); return; }
+  if(!Live.lobby){ return; }
+  Live.joinMsg='Mencari ruang…'; renderLive();
+  try{
+    const game=await Live.lobby.join('quiz-'+code.toLowerCase());
+    const name=(State.userName||'Astronom').slice(0,20);
+    await game.presence({live:{role:'player', name}});
+    Object.assign(Live,{game, role:'player', code, hostPeer:null, hostState:null, myAns:null, hostSeen:0});
+    Live.unsubs.push(game.onPeers(onPlayerPeers, ()=>liveEnded('Koneksi ruang terputus.')));
+    onPlayerPeers();
+    // jika tidak ada host dalam beberapa detik, ruang tidak ada
+    setTimeout(()=>{ if(Live.role==='player' && Live.code===code && !Live.hostState){ leaveLive(true); Live.joinMsg=`Ruang ${code} tidak ditemukan. Periksa kodenya.`; renderLive(); } }, 6000);
+    Live.joinMsg=''; startLiveTick(); renderLive();
+  }catch(e){
+    Live.joinMsg='Gagal bergabung. Coba lagi.'; renderLive();
+  }
+}
+function findHost(){
+  if(!Live.game) return null;
+  const hosts=Live.game.peers().filter(p=>p.presence && p.presence.live && p.presence.live.role==='host');
+  return hosts.find(h=>h.peer===Live.hostPeer) || hosts[0] || null;
+}
+function onPlayerPeers(){
+  const h=findHost();
+  if(!h){ if(Live.hostState){ liveEnded('Host meninggalkan ruang.'); } return; }
+  Live.hostPeer=h.peer;
+  const st=h.presence.live;
+  if(st===Live.hostState) return;
+  const prev=Live.hostState;
+  Live.hostState=st; Live.hostSeen=h.updatedAt;
+  if(!prev || prev.qi!==st.qi || prev.phase!==st.phase){
+    if(st.phase==='question' && (!prev || prev.qi!==st.qi)) Live.myAns=null;
+    if(st.phase==='question') Live.qDeadline=h.updatedAt + (+st.dur||20)*1000;
+    renderLive();
+  }
+}
+function playerAnswer(i){
+  const st=Live.hostState; if(!st || st.phase!=='question' || Live.myAns!==null) return;
+  if(Date.now()>Live.qDeadline){ toast('Waktu habis'); return; }
+  Live.myAns=i;
+  Live.game.presence({live:{role:'player', name:(State.userName||'Astronom').slice(0,20), ans:{qi:st.qi, a:i}}}).catch(()=>{});
+  renderLive();
+}
+function renderPlayer(root){
+  const st=Live.hostState, me=(State.userName||'Astronom').slice(0,20);
+  if(!st){ root.innerHTML=`<div class="loader"><div class="spinner"></div> Menghubungkan ke ruang ${liveEsc(Live.code)}…</div>`; return; }
+  const myRes = st.res && Live.game ? st.res[myPeer()] : null;
+  if(st.phase==='lobby'){
+    root.innerHTML=`
+      <div class="live-code-box"><span>Ruang ${liveEsc(st.code)}</span><b style="font-size:26px;letter-spacing:0;">Kamu sudah masuk!</b><small>Menunggu host memulai kuis · ${liveEsc(st.topic)}</small></div>
+      <div class="live-card"><h4>Bermain sebagai</h4><p style="font-size:18px;font-weight:700;font-family:'Space Grotesk',sans-serif;">${liveEsc(me)}</p>
+      <button class="btn-ghost" style="margin-top:14px;" onclick="leaveLive()">Keluar</button></div>`;
+    return;
+  }
+  if(st.phase==='question' && st.q){
+    root.innerHTML=`
+      <div class="live-q-head"><span>Soal ${st.qi+1}/${st.total}</span><span>${Live.myAns===null?'Pilih jawaban':'Jawaban terkirim'}</span></div>
+      ${liveTimerBar()}
+      <div class="live-q">${liveEsc(st.q.text)}</div>
+      ${optionButtons(st.q.options, Live.myAns===null?'playerAnswer':null, Live.myAns===null?null:st.q.options.map((_,i)=>i===Live.myAns?'picked':'dim'))}
+      ${Live.myAns!==null?`<p class="live-msg" style="text-align:center;padding:0 20px;">Menunggu pemain lain…</p>`:''}`;
+    return;
+  }
+  if(st.phase==='reveal' && st.q){
+    const ok = myRes && myRes[0]>0;
+    root.innerHTML=`
+      <div class="live-result ${ok?'ok':'no'}">
+        <b>${myRes? (ok?'Benar!':(myRes[2]===-1?'Tidak menjawab':'Kurang tepat')) : 'Soal terlewat'}</b>
+        <span>${myRes?`+${myRes[0]} poin · total ${myRes[1]} · peringkat ${myRes[3]||'-'}`:'Ikuti soal berikutnya'}</span>
+      </div>
+      <div class="live-q" style="padding-top:6px;">${liveEsc(st.q.text)}</div>
+      ${optionButtons(st.q.options,null,st.q.options.map((_,i)=>i===st.correct?'right':(myRes&&myRes[2]===i?'wrongpick':'dim')))}
+      <div class="live-expl">${liveEsc(st.expl||'')}</div>
+      <div class="live-card"><h4>Papan skor</h4>${boardHTML(st.board,me)}</div>`;
+    return;
+  }
+  if(st.phase==='end'){
+    root.innerHTML=`
+      <div class="live-result ok"><b>Kuis selesai!</b><span>${myRes?`Skor akhirmu ${myRes[1]} · peringkat ${myRes[3]||'-'}`:'Terima kasih sudah ikut'}</span></div>
+      <div class="live-card"><h4>Hasil akhir</h4>${boardHTML(st.board,me)}
+      <button class="btn-primary" style="margin-top:14px;" onclick="leaveLive()">Selesai</button></div>`;
+  }
+}
+function myPeer(){
+  try{ const me=Live.game.peers().find(p=>p.sameTab); return me?me.peer:null; }catch(e){ return null; }
+}
+
+/* ---------------- umum ---------------- */
+function startLiveTick(){
+  clearInterval(Live.tick);
+  Live.tick=setInterval(()=>{
+    const fill=document.getElementById('live-timer-fill'), txt=document.getElementById('live-timer-txt');
+    let left=null, total=1;
+    if(Live.role==='host' && Live.phase==='question'){ total=Live.dur*1000; left=total-(Date.now()-Live.qStart); if(left<=0) hostReveal(); }
+    if(Live.role==='player' && Live.hostState && Live.hostState.phase==='question'){ total=(+Live.hostState.dur||20)*1000; left=Live.qDeadline-Date.now(); }
+    if(fill && left!==null){ const k=Math.max(0,left/total); fill.style.width=(k*100)+'%'; fill.style.background=k<0.25?'#e5484d':'var(--grad)'; if(txt) txt.textContent=Math.max(0,Math.ceil(left/1000))+' detik'; }
+  },200);
+}
+function liveEnded(msg){
+  leaveLive(true);
+  Live.joinMsg=msg; renderLive();
+}
+function leaveLive(silent){
+  clearInterval(Live.tick); clearTimeout(Live.revealTimer);
+  Live.unsubs.forEach(u=>{ try{u();}catch(e){} }); Live.unsubs=[];
+  if(Live.game){ Live.game.leave().catch(()=>{}); }
+  if(Live.role==='host' && Live.lobby){ Live.lobby.presence({liveHost:null}).catch(()=>{}); }
+  Object.assign(Live,{game:null, role:null, code:null, hostState:null, hostPeer:null, myAns:null, questions:[], phase:'lobby'});
+  if(!silent){ Live.joinMsg=''; }
+  renderLive();
+}
+function confirmLeaveLive(){
+  if(!Live.game){ goto('home'); return; }
+  askConfirm('Keluar dari kuis?', Live.role==='host'?'Ruang akan ditutup untuk semua pemain.':'Kamu akan keluar dari ruang ini.', 'Keluar', ()=>{ leaveLive(); goto('home'); });
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+// Overlay di dalam .view (z-index:1) tertutup bottom nav; pindahkan ke <body>
+['sheet-overlay','manual-loc-overlay'].forEach(id=>{ const el=document.getElementById(id); if(el) document.body.appendChild(el); });
+(function initAppLink(){
+  const ok=/^https:\/\//.test(APP_URL), a=document.getElementById('open-browser-link');
+  if(ok) a.href=APP_URL; else document.querySelector('.scan-help-btns').hidden=true;
+})();
+loadLocal();
+applySavedLocation();
+if(State.loggedIn){
+  applyUserName(State.userName || 'Astronom');
+  goto('home');
+}
+renderChat();
+checkAIAvailability();
+initCloud();
+</script>
+
+</body></html>
